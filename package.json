@@ -1,0 +1,16 @@
+{
+  "name": "abxdm-corpus-manager",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Baseline catalog and tooling for the raw Markdown corpus",
+  "scripts": {
+    "catalog:build": "node scripts/build-catalog.ts",
+    "catalog:verify": "node scripts/build-catalog.ts --out docs/content/catalog.json && node -e \"import('./src/core/catalog.ts').then(m => m.loadCatalog('docs/content/catalog.json')).then(m => console.log('Verified', m.count, 'documents'))\"",
+    "test": "node --test tests/unit/*.test.ts",
+    "test:coverage": "node --experimental-test-coverage --test tests/unit/*.test.ts"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
