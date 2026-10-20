@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abxdm.local/schemas/content.schema.json",
+  "title": "Markdown Content Front-Matter",
+  "description": "Normalized metadata schema for migrated Markdown documents in the abxdm corpus.",
+  "type": "object",
+  "required": ["title", "category", "source", "slug", "date", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Human-readable headline with legacy invisible characters and encoding artifacts removed.",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\r\\n]+$"
+    },
+    "category": {
+      "type": "string",
+      "description": "Leading section label extracted from the legacy filename headline.",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[^\\r\\n]+$"
+    },
+    "source": {
+      "type": "string",
+      "description": "Publisher/organization suffix following the '--' filename separator.",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[^\\r\\n]+$"
+    },
+    "slug": {
+      "type": "string",
+      "description": "Stable ASCII identifier derived from normalized metadata.",
+      "minLength": 4,
+      "maxLength": 96,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "date": {
+      "type": "string",
+      "description": "Publication or update date in ISO-8601 calendar-date form (YYYY-MM-DD).",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "status": {
+      "type": "string",
+      "description": "Lifecycle state of the document during migration and review.",
+      "enum": ["raw", "draft", "reviewed", "published", "archived"]
+    }
+  }
+}
