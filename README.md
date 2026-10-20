@@ -1,0 +1,70 @@
+# abxdm — Markdown Corpus Catalog
+
+工具化管理与基线编目 `docs/content/raw/` 中的原始 Markdown 语料。项目使用零依赖 TypeScript（Node.js 22 原生运行 `.ts`），提供目录扫描、文件名元数据解析、SHA-256 指纹与清单校验能力。
+
+## 目录结构
+
+```text
+abxdm/
+├── README.md                     # 本使用文档
+├── CHANGELOG.md                  # 版本变更记录
+├── package.json                  # npm 脚本入口
+├── scripts/
+│   └── build-catalog.ts          # 生成 docs/content/catalog.json 的 CLI
+├── src/
+│   ├── core/
+│   │   ├── catalog.ts            # 清单生成、校验与加载
+│   │   └── document.ts           # 文件名解析、元数据与内容指纹
+│   └── utils/
+│       ├── errors.ts             # 类型化错误与边界校验辅助函数
+│       └── fs.ts                 # 路径约束、UTF-8 读取与 JSON 写入
+├── tests/
+│   └── unit/                     # 核心逻辑单元测试
+└── docs/
+    └── content/
+        ├── catalog.json          # 语料基线清单（schemaVersion: 1）
+        └── raw/                  # 原始 Markdown 语料（500 个文件）
+```
+
+## 环境要求
+
+- Node.js >= 22.0.0（原生支持直接执行 `.ts` 与 `node --test`）
+- 无需安装第三方依赖
+
+## 常用命令
+
+```bash
+# 重新生成基线清单
+npm run catalog:build
+
+# 生成并校验清单
+npm run catalog:verify
+
+# 直接调用 CLI（支持自定义路径与紧凑输出）
+node scripts/build-catalog.ts --root docs/content/raw --out docs/content/catalog.json
+node scripts/build-catalog.ts --compact --help
+
+# 运行单元测试 / 带覆盖率运行
+npm test
+npm run test:coverage
+```
+
+## 清单字段说明
+
+`docs/content/catalog.json` 记录：
+
+- `schemaVersion`：清单格式版本（当前为 `1`）
+- `generatedAt`：生成时间（ISO-8601 字符串或 `null`）
+- `corpusRoot`：语料相对目录
+- `count` / `uniqueSha256`：文档总数与唯一内容哈希数
+- `publishers` / `years`：去重后的来源与年份列表
+- `documents[]`：每条记录包含 `id`、`filename`、`path`、`publisher`、`year`、`title`、`section`、`hasInvisibleCharacters`、`bytes`、`sha256`
+
+`id` 由原文件名 SHA-256 前 12 位派生，保证在文件名稳定时保持不变；`hasInvisibleCharacters` 标记文件名中是否含 BOM 或零宽字符，便于后续清洗。
+
+## 错误处理
+
+- 缺失语料目录或清单文件抛出 `DocumentNotFoundError` / `CatalogError`（`CATALOG_NOT_FOUND`）
+- 路径越界抛出 `CatalogError`（`PATH_ESCAPE`），非法 JSON 抛出 `INVALID_JSON`
+- 清单结构与字段类型不匹配抛出 `ValidationError`
+- CLI 失败时输出 `[CODE] message` 到 stderr 并设置非零退出码
