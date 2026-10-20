@@ -85,3 +85,25 @@ export function validateFrontMatter(input: unknown): FrontMatter {
 
   return { title, category, source, slug, date, status: status as FrontMatterStatus };
 }
+
+/** Serialize validated front-matter as a YAML-compatible Markdown header block. */
+export function serializeFrontMatter(metadata: FrontMatter): string {
+  const valid = validateFrontMatter(metadata);
+  return [
+    FRONT_MATTER_DELIMITER,
+    ...FRONT_MATTER_FIELDS.map((field) => `${field}: ${valid[field]}`),
+    FRONT_MATTER_DELIMITER,
+  ].join('\n');
+}
+
+export interface FrontMatterBlock {
+  /** Parsed and validated metadata object. */
+  metadata: FrontMatter;
+  /** Markdown body following the closing delimiter. */
+  body: string;
+}
+
+/**
+ * Parse a leading "---" fenced front-matter block (flat key: value YAML subset).
+ * Returns null when the document does not start with front-matter.
+ */
