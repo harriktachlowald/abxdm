@@ -107,3 +107,37 @@ export interface FrontMatterBlock {
  * Parse a leading "---" fenced front-matter block (flat key: value YAML subset).
  * Returns null when the document does not start with front-matter.
  */
+export function parseFrontMatter(content: string): FrontMatterBlock | null {
+  if (typeof content !== 'string') {
+    throw new ValidationError('Markdown content must be a string');
+  }
+  const normalized = content.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
+  if (!normalized.startsWith(`${FRONT_MATTER_DELIMITER}\n`)) {
+    return null;
+  }
+  const endIndex = normalized.indexOf(`\n${FRONT_MATTER_DELIMITER}`, FRONT_MATTER_DELIMITER.length + 1);
+  if (endIndex === -1) {
+    throw new ValidationError('Unterminated front-matter block');
+  }
+  const rawLines = normalized.slice(FRONT_MATTER_DELIMITER.length + 1, endIndex).split('\n');
+  const record: Record<string, unknown> = {};
+
+  for (const [index, line] of rawLines.entries()) {
+    if (line.trim().length === 0) {
+      continue;
+    }
+    const match = /^([a-zA-Z][a-zA-Z0-9_]*)\s*:\s*(.*)$/.exec(line);
+    if (!match) {
+      throw new ValidationError(`Malformed front-matter line ${index + 1}: ${line}`);
+    }
+    const key = match[1];
+    if (key in record) {
+      throw new ValidationError(`Duplicate front-matter field: ${key}`);
+    }
+    record[key] = match[2].trim();
+  }
+
+  const metadata = validateFrontMatter(record);
+  const bodyStart = endIndex + FRONT_MATTER_DELIMITER.length + 1;
+  return { metadata, body: normalized.slice(bodyStart).replace(/^\n/, '') };
+}
