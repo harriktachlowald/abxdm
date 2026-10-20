@@ -54,3 +54,34 @@ function requireField(
   return trimmed;
 }
 
+export function validateFrontMatter(input: unknown): FrontMatter {
+  const record = assertPlainObject(input, 'Front-matter');
+  const allowed = new Set<string>(FRONT_MATTER_FIELDS);
+  for (const key of Object.keys(record)) {
+    if (!allowed.has(key)) {
+      throw new ValidationError(`Unknown front-matter field: ${key}`);
+    }
+  }
+
+  const title = requireField(record, 'title', MAX_TITLE_LENGTH);
+  const category = requireField(record, 'category', MAX_SHORT_FIELD_LENGTH);
+  const source = requireField(record, 'source', MAX_SHORT_FIELD_LENGTH);
+
+  const slug = requireField(record, 'slug', MAX_SLUG_LENGTH);
+  if (slug.length < MIN_SLUG_LENGTH || !SLUG_PATTERN.test(slug)) {
+    throw new ValidationError(`Invalid front-matter slug: ${slug}`);
+  }
+
+  const date = requireField(record, 'date', 10);
+  const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!dateMatch || !isValidCalendarDate(Number(dateMatch[1]), Number(dateMatch[2]), Number(dateMatch[3]))) {
+    throw new ValidationError(`Invalid front-matter date: ${date}`);
+  }
+
+  const status = record.status;
+  if (typeof status !== 'string' || !(FRONT_MATTER_STATUSES as readonly string[]).includes(status)) {
+    throw new ValidationError(`Invalid front-matter status: ${String(status)}`);
+  }
+
+  return { title, category, source, slug, date, status: status as FrontMatterStatus };
+}
