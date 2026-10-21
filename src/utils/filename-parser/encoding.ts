@@ -46,3 +46,18 @@ export function detectEncodingArtifacts(value: string): EncodingArtifactReport {
   };
 }
 
+export function hasInvisibleCharacters(value: string): boolean {
+  return HAS_INVISIBLE.test(value);
+}
+
+/** Convert full-width ASCII characters (U+FF01-U+FF5E) to half-width ASCII. */
+export function toHalfWidthAscii(value: string): string {
+  return value.replace(FULL_WIDTH, (char) =>
+    String.fromCharCode(char.charCodeAt(0) - 0xFEE0),
+  );
+}
+
+/**
+ * Remove invisible characters, repair common mojibake and normalize whitespace.
+ * CJK characters themselves are preserved verbatim.
+ */
