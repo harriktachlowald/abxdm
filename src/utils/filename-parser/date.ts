@@ -59,3 +59,22 @@ function matchDate(value: string): ParsedDate | null {
   }
   return null;
 }
+
+/**
+ * Extract the first valid calendar date from a string.
+ * Invalid dates (e.g. 2026-02-30) return null instead of rolling over.
+ */
+export function normalizeDate(value: string): string | null {
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    return null;
+  }
+  return matchDate(normalizeEncodingArtifacts(value))?.date ?? null;
+}
+
+/** Parse a date and return both the normalized date and the matched source text. */
+export function parseDate(value: string): ParsedDate | null {
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    return null;
+  }
+  return matchDate(normalizeEncodingArtifacts(value));
+}
