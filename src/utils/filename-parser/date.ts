@@ -34,3 +34,28 @@ export function isValidCalendarDate(year: number, month: number, day: number): b
   );
 }
 
+function toIsoDate(yearText: string, monthText: string, dayText: string): string | null {
+  const year = Number(yearText);
+  const month = Number(monthText);
+  const day = Number(dayText);
+  if (!isValidCalendarDate(year, month, day)) {
+    return null;
+  }
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function matchDate(value: string): ParsedDate | null {
+  const patterns = [CHINESE_DATETIME, SEPARATED_DATE, COMPACT_DATE];
+  for (const pattern of patterns) {
+    const match = pattern.exec(value);
+    if (!match) {
+      continue;
+    }
+    const date = toIsoDate(match[1], match[2], match[3]);
+    if (date !== null) {
+      return { date, raw: match[0] };
+    }
+    return null;
+  }
+  return null;
+}
