@@ -78,3 +78,23 @@ export function parseDate(value: string): ParsedDate | null {
   }
   return matchDate(normalizeEncodingArtifacts(value));
 }
+
+/**
+ * Extract the "更新时间：YYYY年MM月DD日HH时MM分SS秒" timestamp commonly
+ * found at the end of raw corpus documents.
+ */
+export function parseBodyUpdateDate(content: string): ParsedDate | null {
+  if (typeof content !== 'string') {
+    return null;
+  }
+  const label = BODY_UPDATE_LABEL.exec(content);
+  if (!label) {
+    return null;
+  }
+  const match = CHINESE_DATETIME.exec(label[1]);
+  if (!match) {
+    return null;
+  }
+  const date = toIsoDate(match[1], match[2], match[3]);
+  return date === null ? null : { date, raw: match[0] };
+}
