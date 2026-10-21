@@ -61,3 +61,21 @@ export function toHalfWidthAscii(value: string): string {
  * Remove invisible characters, repair common mojibake and normalize whitespace.
  * CJK characters themselves are preserved verbatim.
  */
+export function normalizeEncodingArtifacts(value: string): string {
+  let result = value;
+  for (const [pattern, replacement] of MOJIBAKE_MAP) {
+    result = result.replace(pattern, replacement);
+  }
+  result = result
+    .replace(BOM, '')
+    .replace(ZERO_WIDTH, '')
+    .replace(BIDI, '')
+    .replace(OTHER_ARTIFACTS, ' ')
+    .replace(/[\r\n\t]+/g, ' ');
+  result = toHalfWidthAscii(result);
+  return result.replace(/\s{2,}/g, ' ').trim();
+}
+
+/** Alias kept for compatibility with the baseline document parser. */
+export const stripInvisibleCharacters = (value: string): string =>
+  value.replace(BOM, '').replace(ZERO_WIDTH, '').replace(BIDI, '');
