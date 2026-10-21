@@ -31,3 +31,18 @@ const MOJIBAKE_MAP: ReadonlyArray<readonly [RegExp, string]> = [
   [/\u00C2\u00A0/g, ' '],
   [/\u00E4\u00B8\u00AD\u00E5\u00A4\u00B1/g, '中'],
 ];
+
+function countMatches(value: string, pattern: RegExp): number {
+  return (value.match(pattern) ?? []).length;
+}
+
+export function detectEncodingArtifacts(value: string): EncodingArtifactReport {
+  return {
+    bom: countMatches(value, BOM),
+    zeroWidth: countMatches(value, ZERO_WIDTH),
+    bidi: countMatches(value, BIDI),
+    fullWidth: countMatches(value, FULL_WIDTH),
+    other: countMatches(value, OTHER_ARTIFACTS),
+  };
+}
+
