@@ -4,6 +4,14 @@
  */
 
 import { ValidationError, assertNonEmptyString } from '../utils/errors.ts';
+import {
+  extractFilenameStem,
+} from './metadata/front-matter.ts';
+import {
+  hasInvisibleCharacters,
+  normalizeChineseTitle,
+  stripInvisibleCharacters,
+} from '../utils/filename-parser/index.ts';
 import { sha256 } from '../utils/fs.ts';
 
 export interface DocumentMetadata {
