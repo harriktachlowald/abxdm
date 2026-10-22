@@ -64,3 +64,51 @@ export function resolveDocumentDate(options: {
   const date = bodyDate ?? filenameDate ?? (options.fallbackDate ? normalizeDate(options.fallbackDate) : null);
   return { date, filenameDate, bodyDate };
 }
+
+/**
+ * Normalize a legacy filename (and optionally its body) into validated front-matter.
+ * Throws ValidationError when required fields cannot be recovered.
+ */
+export function deriveFrontMatter(
+  filename: string,
+  options: BuildFrontMatterOptions = {},
+): DerivedFrontMatter {
+  const stem = extractFilenameStem(filename);
+  const normalized = normalizeChineseTitle(stem);
+  if (!normalized.title || !normalized.category || !normalized.source) {
+    throw new ValidationError(`Cannot recover required front-matter fields from: ${filename}`);
+  }
+
+  const { date, filenameDate, bodyDate } = resolveDocumentDate({
+    filename,
+    content: options.content,
+    fallbackDate: options.fallbackDate,
+  });
+  if (date === null) {
+    throw new ValidationError(`No valid date found for: ${filename}`);
+  }
+
+  const metadata = validateFrontMatter({
+    title: normalized.title,
+    category: normalized.category,
+    source: normalized.source,
+    slug: options.slug ?? buildSlug({
+      title: normalized.title,
+      category: normalized.category,
+      source: normalized.source,
+      year: normalized.year,
+      date,
+    }),
+    date,
+    status: options.status ?? DEFAULT_STATUS,
+  });
+
+  return {
+    metadata,
+    filename,
+    bodyDate,
+    filenameDate,
+    hadEncodingArtifacts: normalized.hadEncodingArtifacts,
+    year: normalized.year,
+  };
+}
