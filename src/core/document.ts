@@ -40,14 +40,7 @@ export interface CatalogDocument extends DocumentMetadata {
   sha256: string;
 }
 
-const INVISIBLE_CHARACTERS = /[\uFEFF\u200B-\u200F\u202A-\u202E\u2060-\u206F]/g;
-const HAS_INVISIBLE_CHARACTERS = /[\uFEFF\u200B-\u200F\u202A-\u202E\u2060-\u206F]/;
-const YEAR_PREFIX = /^(19|20)\d{2}/;
-const SECTION_SEPARATORS = /[：:｜|]/;
-
-export function stripInvisibleCharacters(value: string): string {
-  return value.replace(INVISIBLE_CHARACTERS, '');
-}
+export { stripInvisibleCharacters };
 
 export function parseDocumentName(filename: string): DocumentMetadata {
   assertNonEmptyString(filename, 'filename');
