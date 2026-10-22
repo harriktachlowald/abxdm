@@ -41,3 +41,26 @@ export interface DerivedFrontMatter {
 const DEFAULT_STATUS: FrontMatterStatus = 'raw';
 
 /** Strip the trailing .md extension and validate that the filename is a plain basename. */
+export function extractFilenameStem(filename: string): string {
+  assertNonEmptyString(filename, 'filename');
+  if (!filename.toLowerCase().endsWith('.md')) {
+    throw new ValidationError(`Expected a .md filename, received: ${filename}`);
+  }
+  if (filename.includes('/') || filename.includes('\\') || filename.includes('\0')) {
+    throw new ValidationError(`Filename must not contain path separators: ${filename}`);
+  }
+  return filename.slice(0, -3);
+}
+
+/** Choose the authoritative document date with explicit precedence. */
+export function resolveDocumentDate(options: {
+  filename: string;
+  content?: string;
+  fallbackDate?: string;
+}): { date: string | null; filenameDate: string | null; bodyDate: string | null } {
+  const stem = extractFilenameStem(options.filename);
+  const filenameDate = parseDate(stem)?.date ?? null;
+  const bodyDate = options.content ? parseBodyUpdateDate(options.content)?.date ?? normalizeDate(options.content) : null;
+  const date = bodyDate ?? filenameDate ?? (options.fallbackDate ? normalizeDate(options.fallbackDate) : null);
+  return { date, filenameDate, bodyDate };
+}
