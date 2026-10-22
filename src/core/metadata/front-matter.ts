@@ -22,3 +22,22 @@ export interface BuildFrontMatterOptions {
   /** Explicit slug override for callers managing custom identifiers. */
   slug?: string;
 }
+
+export interface DerivedFrontMatter {
+  /** Validated six-field front-matter object. */
+  metadata: FrontMatter;
+  /** Original filename preserved for traceability. */
+  filename: string;
+  /** Date extracted from the document body, when available. */
+  bodyDate: string | null;
+  /** Date embedded in the filename, when available. */
+  filenameDate: string | null;
+  /** True when the source filename required encoding cleanup. */
+  hadEncodingArtifacts: boolean;
+  /** Year prefix detected in the filename, when available. */
+  year: number | null;
+}
+
+const DEFAULT_STATUS: FrontMatterStatus = 'raw';
+
+/** Strip the trailing .md extension and validate that the filename is a plain basename. */
