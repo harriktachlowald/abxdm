@@ -49,11 +49,11 @@ export function parseDocumentName(filename: string): DocumentMetadata {
   return {
     id: sha256(filename).slice(0, 12),
     filename,
-    publisher,
-    year,
-    title,
-    section,
-    hasInvisibleCharacters: HAS_INVISIBLE_CHARACTERS.test(basename),
+    publisher: normalized.source,
+    year: normalized.year,
+    title: normalized.title,
+    section: normalized.category,
+    hasInvisibleCharacters: hasInvisibleCharacters(basename),
   };
 }
 
