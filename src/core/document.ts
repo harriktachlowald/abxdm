@@ -43,28 +43,8 @@ export interface CatalogDocument extends DocumentMetadata {
 export { stripInvisibleCharacters };
 
 export function parseDocumentName(filename: string): DocumentMetadata {
-  assertNonEmptyString(filename, 'filename');
-  if (!filename.toLowerCase().endsWith('.md')) {
-    throw new ValidationError(`Expected a .md filename, received: ${filename}`);
-  }
-  if (filename.includes('/') || filename.includes('\\') || filename.includes('\0')) {
-    throw new ValidationError(`Filename must not contain path separators: ${filename}`);
-  }
-
-  const basename = filename.slice(0, -3);
-  const visible = stripInvisibleCharacters(basename);
-  const separatorIndex = visible.lastIndexOf('--');
-  const headline = (separatorIndex >= 0 ? visible.slice(0, separatorIndex) : visible).trim();
-  const publisher = separatorIndex >= 0 ? visible.slice(separatorIndex + 2).trim() || null : null;
-
-  if (headline.length === 0) {
-    throw new ValidationError(`Filename has no headline: ${filename}`);
-  }
-
-  const yearMatch = YEAR_PREFIX.exec(headline);
-  const year = yearMatch ? Number(yearMatch[0]) : null;
-  const title = (yearMatch ? headline.slice(yearMatch[0].length) : headline).trim();
-  const section = title.split(SECTION_SEPARATORS)[0]?.trim() || title;
+  const basename = extractFilenameStem(filename);
+  const normalized = normalizeChineseTitle(basename);
 
   return {
     id: sha256(filename).slice(0, 12),
