@@ -1,5 +1,6 @@
 /**
  * Filename parsing and document fingerprinting for the raw Markdown corpus.
+ * Normalization primitives live in src/utils/filename-parser/.
  */
 
 import { ValidationError, assertNonEmptyString } from '../utils/errors.ts';
