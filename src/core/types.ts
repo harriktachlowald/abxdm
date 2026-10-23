@@ -26,3 +26,20 @@ export interface LoadedDocument {
   /** SHA-256 digest of the raw UTF-8 content. */
   sha256: string;
 }
+
+/** Classification bucket for a parsed document. */
+export type ContentClass = 'promotional' | 'informational' | 'unclassified';
+
+/** Deterministic classification result with the evidence used to derive it. */
+export interface Classification {
+  /** Content bucket assigned by the classifier. */
+  category: ContentClass;
+  /** Confidence score in the range [0, 1]. */
+  confidence: number;
+  /** Ordered rule identifiers that matched. */
+  rules: string[];
+  /** Normalized external URLs found in the document body. */
+  links: string[];
+}
+
+/** Parsed representation of one loaded document. */
