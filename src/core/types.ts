@@ -92,3 +92,29 @@ export interface IndexEntry {
 }
 
 /** Aggregated counts for one classification bucket. */
+export interface ClassSummary {
+  category: ContentClass;
+  count: number;
+}
+
+/** Generated index artifact. */
+export interface ContentIndex {
+  /** Index format version. */
+  schemaVersion: 2;
+  /** Repository-relative path to the corpus directory. */
+  corpusRoot: string;
+  /** Total number of indexed documents. */
+  count: number;
+  /** Sorted distinct SHA-256 digests count. */
+  uniqueSha256: number;
+  /** Sorted distinct publisher names. */
+  publishers: string[];
+  /** Sorted distinct publication years. */
+  years: number[];
+  /** Per-class document counts, always including all three buckets. */
+  classes: ClassSummary[];
+  /** Sorted distinct external link hosts. */
+  linkHosts: string[];
+  /** Documents sorted by path. */
+  documents: IndexEntry[];
+}
