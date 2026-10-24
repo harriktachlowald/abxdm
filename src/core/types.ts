@@ -43,3 +43,29 @@ export interface Classification {
 }
 
 /** Parsed representation of one loaded document. */
+export interface ParsedDocument {
+  /** Source document identifier and path for traceability. */
+  id: string;
+  filename: string;
+  path: string;
+  sha256: string;
+  bytes: number;
+  /** Filename-derived metadata (always available for legacy corpus files). */
+  filenameMetadata: {
+    title: string;
+    section: string;
+    publisher: string | null;
+    year: number | null;
+    hasInvisibleCharacters: boolean;
+  };
+  /** Validated front-matter, when the document carries a header block. */
+  frontMatter: FrontMatter | null;
+  /** Markdown body with front-matter removed. */
+  body: string;
+  /** Normalized body text used for classification (trimmed, whitespace collapsed). */
+  normalizedBody: string;
+  /** Date found in the document body (e.g. 更新时间), when present. */
+  bodyDate: string | null;
+  /** Normalized external URLs found in the document body. */
+  links: string[];
+}
