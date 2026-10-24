@@ -69,3 +69,26 @@ export interface ParsedDocument {
   /** Normalized external URLs found in the document body. */
   links: string[];
 }
+
+/** Entry in the generated content index. */
+export interface IndexEntry {
+  id: string;
+  filename: string;
+  path: string;
+  title: string;
+  section: string;
+  publisher: string | null;
+  year: number | null;
+  date: string | null;
+  slug: string | null;
+  status: string | null;
+  contentClass: ContentClass;
+  confidence: number;
+  rules: string[];
+  links: string[];
+  hasInvisibleCharacters: boolean;
+  bytes: number;
+  sha256: string;
+}
+
+/** Aggregated counts for one classification bucket. */
