@@ -54,3 +54,30 @@ const INFORMATIONAL_RULES: readonly ClassifierRule[] = [
     patterns: [/科普/, /解读/, /指南/, /课堂/, /观察/, /报告/, /速览/, /榜单/, /专栏/],
   },
 ];
+
+const DEFAULT_RULES: readonly ClassifierRule[] = [...PROMOTIONAL_RULES, ...INFORMATIONAL_RULES];
+
+function validateRules(rules: readonly ClassifierRule[]): void {
+  if (!Array.isArray(rules)) {
+    throw new TypeError('Classifier rules must be an array');
+  }
+  for (const [index, rule] of rules.entries()) {
+    assertPlainObject(rule, `Classifier rule at index ${index}`);
+    assertNonEmptyString(rule.id, `Classifier rule ${index}.id`);
+    if (rule.category !== 'promotional' && rule.category !== 'informational' && rule.category !== 'unclassified') {
+      throw new TypeError(`Invalid classifier rule category: ${String(rule.category)}`);
+    }
+    if (typeof rule.weight !== 'number' || !Number.isFinite(rule.weight) || rule.weight <= 0) {
+      throw new TypeError(`Classifier rule ${rule.id} weight must be a positive finite number`);
+    }
+    if (!Array.isArray(rule.patterns) || rule.patterns.some((pattern) => !(pattern instanceof RegExp))) {
+      throw new TypeError(`Classifier rule ${rule.id} patterns must be RegExp instances`);
+    }
+  }
+}
+
+export interface ClassificationInput {
+  title: string;
+  body: string;
+  links?: readonly string[];
+}
