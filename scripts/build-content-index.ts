@@ -43,3 +43,18 @@ function parseArguments(argv: string[]): CliOptions {
   }
   return options;
 }
+
+function printHelp(): void {
+  process.stdout.write([
+    'Run the content pipeline (load -> parse -> classify -> index).',
+    '',
+    'Usage: node scripts/build-content-index.ts [options]',
+    '',
+    'Options:',
+    `  --root DIR    Corpus directory (default: ${DEFAULT_ROOT})`,
+    `  --out FILE    Output index path (default: ${DEFAULT_OUT})`,
+    '  --compact     Write compact JSON instead of pretty-printed JSON',
+    '  -h, --help    Show this help message',
+    '',
+  ].join('\n'));
+}
