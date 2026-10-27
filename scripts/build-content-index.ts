@@ -75,3 +75,10 @@ async function main(): Promise<void> {
   const classes = index.classes.map((item) => `${item.category}=${item.count}`).join(', ');
   process.stdout.write(`Index written to ${options.out}: ${index.count} documents (${classes})\n`);
 }
+
+main().catch((error: unknown) => {
+  const message = error instanceof Error ? error.message : String(error);
+  const code = error instanceof CatalogError ? error.code : 'UNEXPECTED_ERROR';
+  process.stderr.write(`[${code}] ${message}\n`);
+  process.exitCode = 1;
+});
