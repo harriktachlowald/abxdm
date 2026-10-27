@@ -17,3 +17,29 @@ interface CliOptions {
   pretty: boolean;
   help: boolean;
 }
+
+const DEFAULT_ROOT = 'docs/content/raw';
+const DEFAULT_OUT = 'docs/content/index.json';
+
+function parseArguments(argv: string[]): CliOptions {
+  const options: CliOptions = { root: DEFAULT_ROOT, out: DEFAULT_OUT, pretty: true, help: false };
+  for (let index = 0; index < argv.length; index += 1) {
+    const argument = argv[index];
+    if (argument === '--help' || argument === '-h') {
+      options.help = true;
+    } else if (argument === '--compact') {
+      options.pretty = false;
+    } else if (argument === '--root' || argument === '--out') {
+      const value = argv[++index];
+      assertNonEmptyString(value, `Missing value for ${argument}`);
+      if (argument === '--root') {
+        options.root = value;
+      } else {
+        options.out = value;
+      }
+    } else {
+      throw new CatalogError(`Unknown argument: ${argument}`, 'INVALID_ARGUMENT');
+    }
+  }
+  return options;
+}
