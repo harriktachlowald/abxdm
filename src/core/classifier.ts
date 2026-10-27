@@ -25,3 +25,32 @@ export interface ClassifierOptions {
   rules?: readonly ClassifierRule[];
 }
 
+const PROMOTIONAL_RULES: readonly ClassifierRule[] = [
+  {
+    id: 'gambling-brand',
+    category: 'promotional',
+    weight: 3,
+    patterns: [/大发/, /快\s*3/, /快3/, /彩票/, /倍投/, /单双/, /大小单双/, /导师/, /回血/, /上岸/, /包赚/, /必中/],
+  },
+  {
+    id: 'deposit-incentive',
+    category: 'promotional',
+    weight: 2,
+    patterns: [/首存/, /存款/, /返利/, /注册.*送/, /邀请码/, /开户/, /代理返佣/],
+  },
+  {
+    id: 'external-link',
+    category: 'promotional',
+    weight: 1,
+    patterns: [/https?:\/\//],
+  },
+];
+
+const INFORMATIONAL_RULES: readonly ClassifierRule[] = [
+  {
+    id: 'editorial-section',
+    category: 'informational',
+    weight: 1,
+    patterns: [/科普/, /解读/, /指南/, /课堂/, /观察/, /报告/, /速览/, /榜单/, /专栏/],
+  },
+];
