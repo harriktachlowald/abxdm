@@ -58,3 +58,20 @@ function printHelp(): void {
     '',
   ].join('\n'));
 }
+
+async function main(): Promise<void> {
+  const options = parseArguments(process.argv.slice(2));
+  if (options.help) {
+    printHelp();
+    return;
+  }
+
+  const { index } = await runContentPipeline(options.root, {
+    corpusRootLabel: options.root.replace(/\\/g, '/'),
+  });
+  validateContentIndex(index);
+  const outPath = path.resolve(options.out);
+  await writeJsonFile(outPath, index, options.pretty);
+  const classes = index.classes.map((item) => `${item.category}=${item.count}`).join(', ');
+  process.stdout.write(`Index written to ${options.out}: ${index.count} documents (${classes})\n`);
+}
