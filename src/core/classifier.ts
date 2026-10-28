@@ -123,3 +123,13 @@ export function classifyText(input: ClassificationInput, options: ClassifierOpti
 
   return { category, confidence, rules: matched, links };
 }
+
+/** Classify a ParsedDocument produced by the parser stage. */
+export function classifyDocument(document: ParsedDocument, options: ClassifierOptions = {}): Classification {
+  assertPlainObject(document, 'Parsed document');
+  return classifyText({
+    title: document.filenameMetadata.title,
+    body: document.normalizedBody,
+    links: document.links,
+  }, options);
+}
