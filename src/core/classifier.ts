@@ -81,3 +81,45 @@ export interface ClassificationInput {
   body: string;
   links?: readonly string[];
 }
+
+/** Classify normalized text using the ordered, weighted rule set. */
+export function classifyText(input: ClassificationInput, options: ClassifierOptions = {}): Classification {
+  assertPlainObject(input, 'Classification input');
+  assertNonEmptyString(input.title, 'Classification input.title');
+  if (typeof input.body !== 'string') {
+    throw new TypeError('Classification input.body must be a string');
+  }
+  const rules = options.rules ?? DEFAULT_RULES;
+  validateRules(rules);
+
+  const links = input.links === undefined ? [] : [...input.links];
+  const lowerText = `${input.title}\n${input.body}`.toLowerCase();
+  const scores: Record<ContentClass, number> = {
+    promotional: 0,
+    informational: 0,
+    unclassified: 0,
+  };
+  const matched: string[] = [];
+
+  for (const rule of rules) {
+    if (rule.patterns.some((pattern) => pattern.test(lowerText))) {
+      matched.push(rule.id);
+      scores[rule.category] += rule.weight;
+    }
+  }
+  if (links.length > 0 && !matched.includes('external-link')) {
+    matched.push('external-link');
+    scores.promotional += 1;
+  }
+
+  const total = scores.promotional + scores.informational;
+  let category: ContentClass = 'unclassified';
+  if (total > 0) {
+    category = scores.promotional >= scores.informational ? 'promotional' : 'informational';
+  }
+  const confidence = total === 0
+    ? 0
+    : Math.min(1, Number((scores[category] / total).toFixed(4)));
+
+  return { category, confidence, rules: matched, links };
+}
