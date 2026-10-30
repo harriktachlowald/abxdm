@@ -47,3 +47,29 @@ export function extractLinks(content: string): string[] {
   }
   return [...links].sort((a, b) => a.localeCompare(b));
 }
+
+function validateOptions(options: ParseOptions): { maxBodyLength: number; requireFrontMatter: boolean } {
+  assertPlainObject(options, 'Parse options');
+  const maxBodyLength = options.maxBodyLength ?? DEFAULT_MAX_BODY_LENGTH;
+  if (!Number.isInteger(maxBodyLength) || maxBodyLength <= 0) {
+    throw new ValidationError('Parse options.maxBodyLength must be a positive integer');
+  }
+  if (options.requireFrontMatter !== undefined && typeof options.requireFrontMatter !== 'boolean') {
+    throw new ValidationError('Parse options.requireFrontMatter must be a boolean');
+  }
+  return { maxBodyLength, requireFrontMatter: options.requireFrontMatter ?? false };
+}
+
+/** Validate the loader output shape before parsing. */
+function assertLoadedDocument(document: LoadedDocument): void {
+  assertPlainObject(document, 'Loaded document');
+  assertNonEmptyString(document.filename, 'Loaded document.filename');
+  assertNonEmptyString(document.path, 'Loaded document.path');
+  assertNonEmptyString(document.sha256, 'Loaded document.sha256');
+  if (typeof document.content !== 'string') {
+    throw new ValidationError('Loaded document.content must be a string');
+  }
+  if (typeof document.bytes !== 'number' || !Number.isInteger(document.bytes) || document.bytes < 0) {
+    throw new ValidationError('Loaded document.bytes must be a non-negative integer');
+  }
+}
