@@ -22,3 +22,28 @@ export interface ParseOptions {
 }
 
 const DEFAULT_MAX_BODY_LENGTH = 1_000_000;
+const HTTP_LINK = /https?:\/\/[^\s<>"')\]]+/gi;
+const OBFUSCATED_DOT = /\s*(?:\.|。|【点】|\[dot\]|\(dot\))\s*/gi;
+const COMBINED_CHAR = /[\u0300-\u036F]/g;
+const URL_TRAILING_PUNCTUATION = /[.,;:!?，。；：！？、]+$/;
+
+/** Extract and normalize HTTP(S) URLs, including underlined/dotted obfuscations. */
+export function extractLinks(content: string): string[] {
+  if (typeof content !== 'string') {
+    throw new ValidationError('Document content must be a string');
+  }
+  const cleaned = normalizeEncodingArtifacts(content)
+    .replace(COMBINED_CHAR, '')
+    .replace(/([\w])\u0332/gi, '$1');
+  const links = new Set<string>();
+  for (const match of cleaned.match(HTTP_LINK) ?? []) {
+    const normalized = match
+      .replace(OBFUSCATED_DOT, '.')
+      .replace(URL_TRAILING_PUNCTUATION, '')
+      .toLowerCase();
+    if (/^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(normalized)) {
+      links.add(normalized);
+    }
+  }
+  return [...links].sort((a, b) => a.localeCompare(b));
+}
