@@ -73,3 +73,46 @@ function assertLoadedDocument(document: LoadedDocument): void {
     throw new ValidationError('Loaded document.bytes must be a non-negative integer');
   }
 }
+
+/** Parse one LoadedDocument into its normalized representation. */
+export function parseDocument(document: LoadedDocument, options: ParseOptions = {}): ParsedDocument {
+  assertLoadedDocument(document);
+  const { maxBodyLength, requireFrontMatter } = validateOptions(options);
+  const filenameMetadata = parseDocumentName(document.filename);
+  const block = parseFrontMatter(document.content);
+
+  if (requireFrontMatter && block === null) {
+    throw new ValidationError(`Document is missing front-matter: ${document.filename}`);
+  }
+
+  const body = block === null
+    ? document.content.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n')
+    : block.body;
+  if (body.length > maxBodyLength) {
+    throw new ValidationError(`Document body exceeds ${maxBodyLength} characters: ${document.filename}`);
+  }
+
+  const normalizedBody = normalizeEncodingArtifacts(body);
+  const links = extractLinks(body);
+  const bodyDate = parseBodyUpdateDate(body)?.date ?? null;
+
+  return {
+    id: document.id,
+    filename: document.filename,
+    path: document.path,
+    sha256: document.sha256,
+    bytes: document.bytes,
+    filenameMetadata: {
+      title: filenameMetadata.title,
+      section: filenameMetadata.section,
+      publisher: filenameMetadata.publisher,
+      year: filenameMetadata.year,
+      hasInvisibleCharacters: filenameMetadata.hasInvisibleCharacters,
+    },
+    frontMatter: block?.metadata ?? null,
+    body,
+    normalizedBody,
+    bodyDate,
+    links,
+  };
+}
