@@ -12,3 +12,19 @@ import { listMarkdownFiles, readUtf8File, resolveContainedPath, sha256 } from '.
 import { parseDocumentName } from './document.ts';
 import type { LoadedDocument } from './types.ts';
 
+export interface LoadOptions {
+  /** Maximum number of documents to load; must be a positive integer. */
+  limit?: number;
+  /** Filter by exact filename, relative to the corpus root. */
+  include?: readonly string[];
+  /** Return only documents whose UTF-8 byte length is at most this value. */
+  maxBytes?: number;
+}
+
+export interface LoadResult {
+  /** Loaded documents sorted by filename. */
+  documents: LoadedDocument[];
+  /** Total bytes of all returned documents. */
+  totalBytes: number;
+}
+
