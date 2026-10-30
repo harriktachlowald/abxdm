@@ -22,3 +22,18 @@ export interface ContentPipelineOptions extends LoadOptions, ParseOptions, Class
   corpusRootLabel?: string;
 }
 
+export interface ContentPipelineResult {
+  /** Final aggregated index artifact. */
+  index: ContentIndex;
+  /** Per-document intermediate results for inspection or downstream use. */
+  pairs: IndexedDocumentPair[];
+  /** Sum of UTF-8 byte lengths of loaded documents. */
+  totalBytes: number;
+}
+
+function validatePipelineOptions(options: ContentPipelineOptions): void {
+  assertPlainObject(options, 'Content pipeline options');
+  if (options.corpusRootLabel !== undefined) {
+    assertNonEmptyString(options.corpusRootLabel, 'Content pipeline options.corpusRootLabel');
+  }
+}
