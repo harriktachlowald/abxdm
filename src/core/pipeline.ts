@@ -37,3 +37,32 @@ function validatePipelineOptions(options: ContentPipelineOptions): void {
     assertNonEmptyString(options.corpusRootLabel, 'Content pipeline options.corpusRootLabel');
   }
 }
+
+/**
+ * Run the complete content pipeline against `corpusRoot`.
+ * Stage failures propagate as typed CatalogError / ValidationError instances.
+ */
+export async function runContentPipeline(
+  corpusRoot: string,
+  options: ContentPipelineOptions = {},
+): Promise<ContentPipelineResult> {
+  assertNonEmptyString(corpusRoot, 'corpusRoot');
+  validatePipelineOptions(options);
+
+  // Stage 1: load raw documents.
+  const loaded = await loadCorpus(corpusRoot, options);
+
+  // Stages 2 & 3: parse and classify each document in deterministic order.
+  const pairs: IndexedDocumentPair[] = [];
+  for (const document of loaded.documents) {
+    const parsed = parseDocument(document, options);
+    const classification = classifyDocument(parsed, options);
+    pairs.push({ document: parsed, classification });
+  }
+
+  // Stage 4: aggregate into a validated index.
+  const index = buildContentIndex(pairs, { corpusRoot: options.corpusRootLabel ?? corpusRoot });
+  validateContentIndex(index);
+
+  return { index, pairs, totalBytes: loaded.totalBytes };
+}
