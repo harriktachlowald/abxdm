@@ -48,3 +48,38 @@ function validateOptions(options: LoadOptions): Required<Pick<LoadOptions, 'limi
  * Read every Markdown file under `corpusRoot` and return self-contained records.
  * Paths are validated to remain inside the corpus root before any read.
  */
+export async function loadCorpus(corpusRoot: string, options: LoadOptions = {}): Promise<LoadResult> {
+  assertNonEmptyString(corpusRoot, 'corpusRoot');
+  const { limit, maxBytes, include } = validateOptions(options);
+  const absoluteRoot = path.resolve(corpusRoot);
+  const files = await listMarkdownFiles(absoluteRoot);
+  const documents: LoadedDocument[] = [];
+
+  for (const file of files) {
+    if (documents.length >= limit) {
+      break;
+    }
+    if (include !== null && !include.has(file.relativePath)) {
+      continue;
+    }
+    const safePath = resolveContainedPath(absoluteRoot, file.relativePath);
+    const content = await readUtf8File(safePath);
+    const bytes = Buffer.byteLength(content, 'utf8');
+    if (bytes > maxBytes) {
+      continue;
+    }
+    documents.push({
+      id: parseDocumentName(file.filename).id,
+      filename: file.filename,
+      path: file.relativePath,
+      content,
+      bytes,
+      sha256: sha256(content),
+    });
+  }
+
+  return {
+    documents,
+    totalBytes: documents.reduce((sum, doc) => sum + doc.bytes, 0),
+  };
+}
