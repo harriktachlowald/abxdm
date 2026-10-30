@@ -28,3 +28,23 @@ export interface LoadResult {
   totalBytes: number;
 }
 
+function validateOptions(options: LoadOptions): Required<Pick<LoadOptions, 'limit' | 'maxBytes'>> & { include: Set<string> | null } {
+  assertPlainObject(options, 'Load options');
+  const limit = options.limit;
+  const maxBytes = options.maxBytes;
+  if (limit !== undefined && (!Number.isInteger(limit) || limit <= 0)) {
+    throw new TypeError('Load options.limit must be a positive integer');
+  }
+  if (maxBytes !== undefined && (!Number.isInteger(maxBytes) || maxBytes < 0)) {
+    throw new TypeError('Load options.maxBytes must be a non-negative integer');
+  }
+  const include = options.include === undefined
+    ? null
+    : new Set(options.include.map((item) => assertNonEmptyString(item, 'Load options.include entry')));
+  return { limit: limit ?? Number.POSITIVE_INFINITY, maxBytes: maxBytes ?? Number.POSITIVE_INFINITY, include };
+}
+
+/**
+ * Read every Markdown file under `corpusRoot` and return self-contained records.
+ * Paths are validated to remain inside the corpus root before any read.
+ */
