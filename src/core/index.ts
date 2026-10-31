@@ -156,3 +156,31 @@ export function buildContentIndex(
     documents: entries,
   };
 }
+
+/** Validate the shape of a generated or persisted content index. */
+export function validateContentIndex(input: unknown): ContentIndex {
+  const record = assertPlainObject(input, 'Content index');
+  if (record.schemaVersion !== CONTENT_INDEX_SCHEMA_VERSION) {
+    throw new ValidationError(`Unsupported content index schemaVersion: ${String(record.schemaVersion)}`);
+  }
+  if (typeof record.corpusRoot !== 'string' || record.corpusRoot.trim().length === 0) {
+    throw new ValidationError('Content index corpusRoot must be a non-empty string');
+  }
+  if (typeof record.count !== 'number' || !Number.isInteger(record.count) || record.count < 0) {
+    throw new ValidationError('Content index count must be a non-negative integer');
+  }
+  if (!Array.isArray(record.documents) || record.documents.length !== record.count) {
+    throw new ValidationError('Content index documents length must equal count');
+  }
+  if (!Array.isArray(record.classes) || !Array.isArray(record.linkHosts)
+    || !Array.isArray(record.publishers) || !Array.isArray(record.years)) {
+    throw new ValidationError('Content index aggregate fields must be arrays');
+  }
+  for (const entry of record.documents) {
+    assertParsedDocumentShape(entry);
+    if (!CONTENT_CLASSES.includes(entry.contentClass as ContentClass)) {
+      throw new ValidationError(`Invalid contentClass for ${String(entry.filename)}`);
+    }
+  }
+  return input as unknown as ContentIndex;
+}
