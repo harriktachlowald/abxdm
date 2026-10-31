@@ -62,3 +62,97 @@ function assertParsedDocument(value: ParsedDocument, index: number): void {
 }
 
 /** Build a content index from paired parser and classifier outputs. */
+export function buildContentIndex(
+  pairs: readonly IndexedDocumentPair[],
+  options: IndexBuildOptions = {},
+): ContentIndex {
+  if (!Array.isArray(pairs)) {
+    throw new ValidationError('Indexed document pairs must be an array');
+  }
+  assertPlainObject(options, 'Index build options');
+  const corpusRoot = options.corpusRoot ?? 'docs/content/raw';
+  if (typeof corpusRoot !== 'string' || corpusRoot.trim().length === 0) {
+    throw new ValidationError('Index build options.corpusRoot must be a non-empty string');
+  }
+
+  const seenPaths = new Set<string>();
+  const entries: IndexEntry[] = [];
+
+  for (const [index, pair] of pairs.entries()) {
+    assertPlainObject(pair, `Indexed pair at index ${index}`);
+    const { document, classification } = pair;
+    assertParsedDocument(document, index);
+    assertClassification(classification, index);
+    if (seenPaths.has(document.path)) {
+      throw new ValidationError(`Duplicate document path in index input: ${document.path}`);
+    }
+    seenPaths.add(document.path);
+
+    const fm = document.frontMatter;
+    const meta = document.filenameMetadata;
+    const title = fm?.title ?? meta.title;
+    const date = fm?.date ?? document.bodyDate;
+    const slug = fm?.slug ?? buildSlug({
+      title,
+      category: fm?.category ?? meta.section,
+      source: fm?.source ?? meta.publisher ?? undefined,
+      year: meta.year,
+      date: date ?? undefined,
+    });
+
+    entries.push({
+      id: document.id,
+      filename: document.filename,
+      path: document.path,
+      title,
+      section: fm?.category ?? meta.section,
+      publisher: fm?.source ?? meta.publisher,
+      year: meta.year,
+      date,
+      slug,
+      status: fm?.status ?? 'raw',
+      contentClass: classification.category,
+      confidence: classification.confidence,
+      rules: [...classification.rules],
+      links: [...new Set([...document.links, ...classification.links])].sort((a, b) => a.localeCompare(b)),
+      hasInvisibleCharacters: meta.hasInvisibleCharacters,
+      bytes: document.bytes,
+      sha256: document.sha256,
+    });
+  }
+
+  entries.sort((a, b) => a.path.localeCompare(b.path, 'zh-CN'));
+  const counts = new Map<ContentClass, number>(CONTENT_CLASSES.map((category) => [category, 0]));
+  for (const entry of entries) {
+    counts.set(entry.contentClass, (counts.get(entry.contentClass) ?? 0) + 1);
+  }
+
+  const publishers = [...new Set(entries.map((entry) => entry.publisher).filter((p): p is string => p !== null))]
+    .sort((a, b) => a.localeCompare(b, 'zh-CN'));
+  const years = [...new Set(entries.map((entry) => entry.year).filter((y): y is number => y !== null))]
+    .sort((a, b) => a - b);
+  const linkHosts = [...new Set(entries.flatMap((entry) => entry.links.map((link) => {
+    try {
+      return new URL(link).hostname;
+    } catch {
+      return '';
+    }
+  }).filter((host) => host.length > 0)))].sort((a, b) => a.localeCompare(b));
+
+  const classes: ClassSummary[] = CONTENT_CLASSES.map((category) => ({
+    category,
+    count: counts.get(category) ?? 0,
+  }));
+
+  return {
+    schemaVersion: CONTENT_INDEX_SCHEMA_VERSION,
+    corpusRoot: corpusRoot.replace(/\\/g, '/').replace(/\/+$/, ''),
+    count: entries.length,
+    uniqueSha256: new Set(entries.map((entry) => entry.sha256)).size,
+    publishers,
+    years,
+    classes,
+    linkHosts,
+    documents: entries,
+  };
+}
