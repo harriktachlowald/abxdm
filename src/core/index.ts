@@ -184,3 +184,19 @@ export function validateContentIndex(input: unknown): ContentIndex {
   }
   return input as unknown as ContentIndex;
 }
+
+function assertParsedDocumentShape(entry: unknown): void {
+  const record = assertPlainObject(entry, 'Index entry');
+  if (typeof record.id !== 'string' || typeof record.filename !== 'string'
+    || typeof record.path !== 'string' || typeof record.title !== 'string'
+    || typeof record.section !== 'string' || typeof record.sha256 !== 'string'
+    || !SHA256_PATTERN.test(record.sha256)) {
+    throw new ValidationError('Index entry has invalid required fields');
+  }
+  if (typeof record.confidence !== 'number' || record.confidence < 0 || record.confidence > 1) {
+    throw new ValidationError('Index entry confidence must be within [0, 1]');
+  }
+  if (!Array.isArray(record.rules) || !Array.isArray(record.links)) {
+    throw new ValidationError('Index entry rules and links must be arrays');
+  }
+}
