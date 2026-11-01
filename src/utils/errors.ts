@@ -40,6 +40,8 @@ export class CatalogError extends Error {
     super(message);
     this.name = new.target.name;
     this.code = code;
+    this.context = { ...context };
+    this.detail = detail;
     Error.captureStackTrace?.(this, new.target);
   }
 }
