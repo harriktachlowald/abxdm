@@ -6,6 +6,29 @@
  * diagnostics, and (where relevant) the offending `file`/`field` name.
  */
 
+/** Error codes emitted by the corpus pipeline and CLI. */
+export const ERROR_CODES = [
+  'CATALOG_ERROR',
+  'VALIDATION_ERROR',
+  'DOCUMENT_NOT_FOUND',
+  'CATALOG_NOT_FOUND',
+  'PATH_ESCAPE',
+  'INVALID_JSON',
+  'INVALID_ARGUMENT',
+  'EMPTY_BODY',
+  'INVALID_UTF8',
+  'MALFORMED_FRONT_MATTER',
+  'DUPLICATE_SLUG',
+  'UNSAFE_PATH_SEGMENT',
+  'INVALID_FILE_TYPE',
+] as const;
+
+export type ErrorCode = (typeof ERROR_CODES)[number];
+
+/** Structured diagnostic details attached to typed errors. */
+export type ErrorContext = Record<string, string | number | boolean | null | undefined>;
+
+/** Base class for all expected, actionable failures. */
 export class CatalogError extends Error {
   readonly code: string;
 
