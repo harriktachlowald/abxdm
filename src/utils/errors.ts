@@ -30,7 +30,11 @@ export type ErrorContext = Record<string, string | number | boolean | null | und
 
 /** Base class for all expected, actionable failures. */
 export class CatalogError extends Error {
-  readonly code: string;
+  readonly code: ErrorCode;
+  /** Optional file, field or path relevant to the failure. */
+  readonly detail?: string;
+  /** Structured context suitable for logging or JSON diagnostics. */
+  readonly context: ErrorContext;
 
   constructor(message: string, code = 'CATALOG_ERROR') {
     super(message);
