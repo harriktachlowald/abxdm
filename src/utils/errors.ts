@@ -36,7 +36,7 @@ export class CatalogError extends Error {
   /** Structured context suitable for logging or JSON diagnostics. */
   readonly context: ErrorContext;
 
-  constructor(message: string, code = 'CATALOG_ERROR') {
+  constructor(message: string, code: ErrorCode = 'CATALOG_ERROR', context: ErrorContext = {}, detail?: string) {
     super(message);
     this.name = new.target.name;
     this.code = code;
