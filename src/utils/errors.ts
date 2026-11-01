@@ -44,6 +44,15 @@ export class CatalogError extends Error {
     this.detail = detail;
     Error.captureStackTrace?.(this, new.target);
   }
+
+  /** Render a single actionable line for stderr / log output. */
+  toDiagnosticLine(): string {
+    const extras = Object.entries(this.context)
+      .filter(([, value]) => value !== undefined && value !== null)
+      .map(([key, value]) => `${key}=${String(value)}`)
+      .join(' ');
+    return extras.length > 0 ? `[${this.code}] ${this.message} (${extras})` : `[${this.code}] ${this.message}`;
+  }
 }
 
 export class ValidationError extends CatalogError {
