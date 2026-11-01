@@ -1,5 +1,9 @@
 /**
- * Error types and lightweight boundary validation helpers shared by the catalog tooling.
+ * Typed error hierarchy and boundary-validation helpers shared by the corpus tooling.
+ *
+ * Every failure produced by this project is a `CatalogError` subclass carrying a
+ * stable machine-readable `code`, an optional `context` object for actionable
+ * diagnostics, and (where relevant) the offending `file`/`field` name.
  */
 
 export class CatalogError extends Error {
