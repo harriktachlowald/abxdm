@@ -57,8 +57,8 @@ export class CatalogError extends Error {
 
 /** Shape, field or value boundary violation. */
 export class ValidationError extends CatalogError {
-  constructor(message: string) {
-    super(message, 'VALIDATION_ERROR');
+  constructor(message: string, context: ErrorContext = {}, detail?: string) {
+    super(message, 'VALIDATION_ERROR', context, detail);
   }
 }
 
