@@ -62,6 +62,7 @@ export class ValidationError extends CatalogError {
   }
 }
 
+/** A required document or corpus directory does not exist. */
 export class DocumentNotFoundError extends CatalogError {
   constructor(path: string) {
     super(`Document does not exist: ${path}`, 'DOCUMENT_NOT_FOUND');
