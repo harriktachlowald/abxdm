@@ -64,8 +64,96 @@ export class ValidationError extends CatalogError {
 
 /** A required document or corpus directory does not exist. */
 export class DocumentNotFoundError extends CatalogError {
-  constructor(path: string) {
-    super(`Document does not exist: ${path}`, 'DOCUMENT_NOT_FOUND');
+  constructor(path: string, context: ErrorContext = {}) {
+    super(`Document does not exist: ${path}`, 'DOCUMENT_NOT_FOUND', { path, ...context }, path);
+  }
+}
+
+/** A catalog manifest file does not exist. */
+export class CatalogNotFoundError extends CatalogError {
+  constructor(path: string, context: ErrorContext = {}) {
+    super(`Catalog manifest does not exist: ${path}`, 'CATALOG_NOT_FOUND', { path, ...context }, path);
+  }
+}
+
+/** A resolved path would leave the configured corpus root. */
+export class PathEscapeError extends CatalogError {
+  constructor(relativePath: string, root: string) {
+    super(
+      `Path escapes corpus root: ${relativePath} (root: ${root})`,
+      'PATH_ESCAPE',
+      { relativePath, root },
+      relativePath,
+    );
+  }
+}
+
+/** JSON input could not be parsed. */
+export class InvalidJsonError extends CatalogError {
+  constructor(message: string, context: ErrorContext = {}) {
+    super(`Failed to parse JSON: ${message}`, 'INVALID_JSON', context);
+  }
+}
+
+/** CLI argument or option value is invalid. */
+export class InvalidArgumentError extends CatalogError {
+  constructor(message: string, context: ErrorContext = {}) {
+    super(message, 'INVALID_ARGUMENT', context);
+  }
+}
+
+/** A document body is empty or contains only whitespace/front-matter. */
+export class EmptyBodyError extends CatalogError {
+  constructor(filename: string, context: ErrorContext = {}) {
+    super(`Document body is empty: ${filename}`, 'EMPTY_BODY', { filename, ...context }, filename);
+  }
+}
+
+/** Input contains invalid UTF-8 byte sequences, lone surrogates or a forbidden BOM. */
+export class InvalidUtf8Error extends CatalogError {
+  constructor(filename: string, reason: string, context: ErrorContext = {}) {
+    super(
+      `Invalid UTF-8 content in ${filename}: ${reason}`,
+      'INVALID_UTF8',
+      { filename, reason, ...context },
+      filename,
+    );
+  }
+}
+
+/** A leading front-matter block is malformed, unterminated or fails schema validation. */
+export class MalformedFrontMatterError extends CatalogError {
+  constructor(filename: string, reason: string, context: ErrorContext = {}) {
+    super(
+      `Malformed front-matter in ${filename}: ${reason}`,
+      'MALFORMED_FRONT_MATTER',
+      { filename, reason, ...context },
+      filename,
+    );
+  }
+}
+
+/** Two documents resolve to the same canonical slug. */
+export class DuplicateSlugError extends CatalogError {
+  constructor(slug: string, first: string, second: string) {
+    super(
+      `Duplicate slug "${slug}" between ${first} and ${second}`,
+      'DUPLICATE_SLUG',
+      { slug, first, second },
+      slug,
+    );
+  }
+}
+
+/** A filename or path segment is empty, absolute, or contains unsafe characters. */
+export class UnsafePathSegmentError extends CatalogError {
+  constructor(segment: string, reason: string, context: ErrorContext = {}) {
+    super(
+      `Unsafe path segment "${segment}": ${reason}`,
+      'UNSAFE_PATH_SEGMENT',
+      { segment, reason, ...context },
+      segment,
+    );
   }
 }
 
