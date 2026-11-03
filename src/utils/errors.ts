@@ -160,7 +160,7 @@ export class UnsafePathSegmentError extends CatalogError {
 /** Require a non-empty (trimmed) string, returning the original value. */
 export function assertNonEmptyString(value: unknown, label: string): string {
   if (typeof value !== 'string' || value.trim().length === 0) {
-    throw new ValidationError(`${label} must be a non-empty string`);
+    throw new ValidationError(`${label} must be a non-empty string`, { label });
   }
   return value;
 }
