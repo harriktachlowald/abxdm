@@ -61,3 +61,11 @@ export function createLogger(options: LoggerOptions = {}): Logger {
     },
   };
 }
+
+/** Default shared logger used by CLI entry points and stage diagnostics. */
+export const defaultLogger = createLogger({ level: 'warn', scope: 'abxdm' });
+
+/**
+ * Guard a stage operation: log typed errors with stage context and rethrow so
+ * callers (and CLI exit codes) retain full failure semantics.
+ */
