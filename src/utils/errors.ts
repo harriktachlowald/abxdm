@@ -165,6 +165,22 @@ export function assertNonEmptyString(value: unknown, label: string): string {
   return value;
 }
 
+/** Validate a single POSIX path segment (no separators, dot segments, NUL or control chars). */
+export function assertSafePathSegment(value: unknown, label: string): string {
+  const text = assertNonEmptyString(value, label);
+  if (text === '.' || text === '..') {
+    throw new UnsafePathSegmentError(text, 'dot segments are not allowed', { label });
+  }
+  if (text.includes('/') || text.includes('\\')) {
+    throw new UnsafePathSegmentError(text, 'path separators are not allowed', { label });
+  }
+  if (/[\0-\x1F\x7F]/.test(text)) {
+    throw new UnsafePathSegmentError(text, 'control characters are not allowed', { label });
+  }
+  return text;
+}
+
+/** Validate a relative POSIX path with safe segments. */
 export function assertSafeRelativePath(value: unknown, label: string): string {
   const text = assertNonEmptyString(value, label);
   if (text.includes('\0') || text.startsWith('/') || text.includes('\\') || text.includes('..')) {
