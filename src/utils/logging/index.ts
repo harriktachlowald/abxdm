@@ -15,3 +15,20 @@ export interface Logger {
   info(message: string, context?: ErrorContext): void;
 }
 
+export interface LoggerOptions {
+  /** Minimum level to emit. Defaults to 'warn'. */
+  level?: LogLevel;
+  /** Sink for formatted lines. Defaults to process.stderr.write. */
+  write?: (line: string) => void;
+  /** Prefix each line with a stage tag, e.g. "parser". */
+  scope?: string;
+}
+
+const LEVEL_ORDER: Record<LogLevel, number> = { error: 0, warn: 1, info: 2 };
+
+function formatContext(context: ErrorContext): string {
+  const entries = Object.entries(context)
+    .filter(([, value]) => value !== undefined && value !== null)
+    .map(([key, value]) => `${key}=${String(value)}`);
+  return entries.length > 0 ? ` (${entries.join(' ')})` : '';
+}
