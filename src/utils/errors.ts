@@ -199,7 +199,7 @@ export function assertSafeRelativePath(value: unknown, label: string): string {
 /** Require a plain (non-array, non-null) object. */
 export function assertPlainObject(value: unknown, label: string): Record<string, unknown> {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-    throw new ValidationError(`${label} must be a plain object`);
+    throw new ValidationError(`${label} must be a plain object`, { label });
   }
   return value as Record<string, unknown>;
 }
