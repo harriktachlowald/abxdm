@@ -183,8 +183,15 @@ export function assertSafePathSegment(value: unknown, label: string): string {
 /** Validate a relative POSIX path with safe segments. */
 export function assertSafeRelativePath(value: unknown, label: string): string {
   const text = assertNonEmptyString(value, label);
-  if (text.includes('\0') || text.startsWith('/') || text.includes('\\') || text.includes('..')) {
-    throw new ValidationError(`${label} must be a safe relative POSIX path`);
+  if (text.startsWith('/') || text.includes('\0')) {
+    throw new UnsafePathSegmentError(text, 'absolute paths and NUL bytes are not allowed', { label });
+  }
+  const segments = text.replace(/\/+$/, '').split('/').filter((segment) => segment.length > 0);
+  if (segments.length === 0) {
+    throw new UnsafePathSegmentError(text, 'path has no usable segments', { label });
+  }
+  for (const segment of segments) {
+    assertSafePathSegment(segment, label);
   }
   return text;
 }
