@@ -32,3 +32,32 @@ function formatContext(context: ErrorContext): string {
     .map(([key, value]) => `${key}=${String(value)}`);
   return entries.length > 0 ? ` (${entries.join(' ')})` : '';
 }
+
+/** Create a logger that never throws and keeps failure output actionable. */
+export function createLogger(options: LoggerOptions = {}): Logger {
+  const level = options.level ?? 'warn';
+  const write = options.write ?? ((line: string) => process.stderr.write(line));
+  const scope = options.scope;
+  const threshold = LEVEL_ORDER[level];
+
+  const emit = (lineLevel: LogLevel, line: string): void => {
+    if (LEVEL_ORDER[lineLevel] > threshold) {
+      return;
+    }
+    const prefixed = scope ? `[${scope}] ${line}` : line;
+    write(`${prefixed}\n`);
+  };
+
+  return {
+    error(error: unknown, context: ErrorContext = {}): void {
+      const typed = toCatalogError(error);
+      emit('error', `${typed.toDiagnosticLine()}${formatContext(context)}`);
+    },
+    warn(message: string, context: ErrorContext = {}): void {
+      emit('warn', `[WARN] ${message}${formatContext(context)}`);
+    },
+    info(message: string, context: ErrorContext = {}): void {
+      emit('info', `[INFO] ${message}${formatContext(context)}`);
+    },
+  };
+}
