@@ -203,3 +203,20 @@ export function assertPlainObject(value: unknown, label: string): Record<string,
   }
   return value as Record<string, unknown>;
 }
+
+/** Validate a finite positive integer option. */
+export function assertPositiveInteger(value: unknown, label: string): number {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0) {
+    throw new ValidationError(`${label} must be a positive integer`, { label });
+  }
+  return value;
+}
+
+/** Convert an unknown thrown value into a typed CatalogError (preserving existing ones). */
+export function toCatalogError(error: unknown, fallbackCode: ErrorCode = 'CATALOG_ERROR'): CatalogError {
+  if (error instanceof CatalogError) {
+    return error;
+  }
+  const message = error instanceof Error ? error.message : String(error);
+  return new CatalogError(message, fallbackCode);
+}
