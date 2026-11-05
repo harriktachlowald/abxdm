@@ -69,3 +69,16 @@ export const defaultLogger = createLogger({ level: 'warn', scope: 'abxdm' });
  * Guard a stage operation: log typed errors with stage context and rethrow so
  * callers (and CLI exit codes) retain full failure semantics.
  */
+export async function withErrorLogging<T>(
+  stage: string,
+  operation: () => Promise<T>,
+  logger: Logger = defaultLogger,
+): Promise<T> {
+  try {
+    return await operation();
+  } catch (error) {
+    const typed = toCatalogError(error);
+    logger.error(typed, { stage });
+    throw typed;
+  }
+}
