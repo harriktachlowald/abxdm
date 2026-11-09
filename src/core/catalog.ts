@@ -65,7 +65,7 @@ export async function buildCatalog(
 ): Promise<CatalogManifest> {
   assertNonEmptyString(corpusRoot, 'corpusRoot');
   const files = await listMarkdownFiles(corpusRoot);
-  const documents: CatalogDocument[] = [];
+  const records: CatalogDocument[] = [];
 
   for (const file of files) {
     const content = await readUtf8File(file.absolutePath);
