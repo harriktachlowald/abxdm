@@ -10,6 +10,8 @@ import {
 } from '../utils/errors.ts';
 import { listMarkdownFiles, readUtf8File, readJsonFile } from '../utils/fs.ts';
 import { buildDocumentRecord, type CatalogDocument } from './document.ts';
+import { resolveConflicts, type ConflictPolicy, type ConflictRecord } from './index-builder/conflicts.ts';
+import { assertStableId, compareText } from './index-builder/stable-id.ts';
 
 export const CATALOG_SCHEMA_VERSION = 1;
 
