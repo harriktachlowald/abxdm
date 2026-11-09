@@ -39,6 +39,8 @@ export interface CatalogManifest {
 export interface BuildCatalogOptions {
   generatedAt?: string | null;
   corpusRoot?: string;
+  /** Duplicate-path policy (default: first-wins). */
+  conflictPolicy?: ConflictPolicy;
 }
 
 function requireString(record: Record<string, unknown>, key: string): string {
