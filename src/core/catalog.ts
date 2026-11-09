@@ -69,7 +69,7 @@ export async function buildCatalog(
 
   for (const file of files) {
     const content = await readUtf8File(file.absolutePath);
-    documents.push(buildDocumentRecord(file.filename, '.', content));
+    records.push(buildDocumentRecord(file.filename, '.', content));
   }
 
   const publishers = [...new Set(documents.map((doc) => doc.publisher).filter((p): p is string => p !== null))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
