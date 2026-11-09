@@ -13,7 +13,7 @@ import { buildDocumentRecord, type CatalogDocument } from './document.ts';
 import { resolveConflicts, type ConflictPolicy, type ConflictRecord } from './index-builder/conflicts.ts';
 import { assertStableId, compareText } from './index-builder/stable-id.ts';
 
-export const CATALOG_SCHEMA_VERSION = 1;
+export const CATALOG_SCHEMA_VERSION = 2;
 
 export interface CatalogManifest {
   /** Schema version of the manifest format. */
