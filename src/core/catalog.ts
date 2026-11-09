@@ -32,6 +32,8 @@ export interface CatalogManifest {
   years: number[];
   /** Sorted document entries. */
   documents: CatalogDocument[];
+  /** Deterministic conflict resolution log. */
+  conflicts?: ConflictRecord[];
 }
 
 export interface BuildCatalogOptions {
