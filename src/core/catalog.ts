@@ -121,7 +121,7 @@ export function validateCatalog(input: unknown): CatalogManifest {
   const seenIds = new Set<string>();
   for (const [index, item] of record.documents.entries()) {
     const doc = assertPlainObject(item, `Catalog document at index ${index}`);
-    const id = requireString(doc, 'id');
+    const id = assertStableId(doc.id, `Catalog document id at index ${index}`);
     const filename = requireString(doc, 'filename');
     const pathValue = requireString(doc, 'path');
     requireString(doc, 'title');
