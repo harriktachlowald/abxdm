@@ -113,6 +113,9 @@ export function validateCatalog(input: unknown): CatalogManifest {
   if (!Array.isArray(record.documents)) {
     throw new ValidationError('Catalog documents must be an array');
   }
+  if (record.conflicts !== undefined && !Array.isArray(record.conflicts)) {
+    throw new ValidationError('Catalog conflicts must be an array');
+  }
 
   const seenPaths = new Set<string>();
   const seenIds = new Set<string>();
