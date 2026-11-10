@@ -72,7 +72,10 @@ export async function buildCatalog(
     records.push(buildDocumentRecord(file.filename, '.', content));
   }
 
-  const publishers = [...new Set(documents.map((doc) => doc.publisher).filter((p): p is string => p !== null))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
+  const resolved = resolveConflicts(records, { policy: options.conflictPolicy });
+  const documents = resolved.records;
+
+  const publishers = [...new Set(documents.map((doc) => doc.publisher).filter((p): p is string => p !== null))].sort(compareText);
   const years = [...new Set(documents.map((doc) => doc.year).filter((y): y is number => y !== null))].sort((a, b) => a - b);
 
   return {
