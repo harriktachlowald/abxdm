@@ -158,6 +158,12 @@ export function validateCatalog(input: unknown): CatalogManifest {
   if (record.uniqueSha256 > record.documents.length) {
     throw new ValidationError('Catalog uniqueSha256 exceeds document count');
   }
+  const sortedPaths = [...seenPaths].sort(compareText);
+  for (let i = 1; i < sortedPaths.length; i += 1) {
+    if (compareText(sortedPaths[i - 1], sortedPaths[i]) > 0) {
+      throw new ValidationError('Catalog documents are not deterministically sorted by path');
+    }
+  }
 
   return record as unknown as CatalogManifest;
 }
