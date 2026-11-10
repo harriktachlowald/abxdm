@@ -30,3 +30,51 @@ export interface ReviewTagRule {
 }
 
 /** Weighted rules covering lottery, financial promotion and solicitation terms. */
+export const REVIEW_TAG_RULES: readonly ReviewTagRule[] = [
+  {
+    tag: 'lottery-gambling',
+    weight: 30,
+    patterns: [
+      /彩票/, /大发/, /快\s*3/, /快3/, /分分彩/, /三分彩/, /彩神/, /倍投/,
+      /大小单双/, /单双/, /购彩/, /博彩/, /下注/, /赔率/, /庄家/, /开奖/,
+      /走势/, /计划软件/, /口诀/,
+    ],
+  },
+  {
+    tag: 'financial-promotion',
+    weight: 25,
+    patterns: [
+      /赚钱/, /收益/, /投资/, /理财/, /暴利/, /资金盘/, /高息/, /稳赚/,
+      /返利/, /返佣/, /分红/, /套利/, /发财/, /财富/, /炒/,
+    ],
+  },
+  {
+    tag: 'guaranteed-return',
+    weight: 25,
+    patterns: [
+      /包赚/, /稳赚/, /必中/, /必赢/, /回本/, /上岸/, /回血/, /保本/,
+      /稳赢/, /稳赚不赔/, /内部精准/, /稳单/, /包赢/, /一定赚/,
+    ],
+  },
+  {
+    tag: 'mentor-solicitation',
+    weight: 20,
+    patterns: [
+      /导师/, /带单/, /带赚/, /带人/, /带导师/, /老师/, /计划团队/,
+      /聊天室/, /群主/, /加群/, /qq/, /微信/, /报名/,
+    ],
+  },
+  {
+    tag: 'deposit-incentive',
+    weight: 20,
+    patterns: [
+      /首存/, /充值/, /存款/, /开户/, /邀请码/, /注册送/, /邀请大全/,
+      /代理/, /送彩金/, /优惠活动/, /提现/, /下载入口/, /app软件/,
+    ],
+  },
+  {
+    tag: 'suspicious-link',
+    weight: 15,
+    patterns: [/https?:\/\//, /\.vip\b/, /\.cc\b/, /postimg/],
+  },
+];
