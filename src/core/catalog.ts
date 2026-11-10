@@ -87,6 +87,7 @@ export async function buildCatalog(
     publishers,
     years,
     documents,
+    conflicts: resolved.conflicts,
   };
 }
 
