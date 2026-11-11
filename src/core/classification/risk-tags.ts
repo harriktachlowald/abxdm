@@ -78,3 +78,23 @@ export const REVIEW_TAG_RULES: readonly ReviewTagRule[] = [
     patterns: [/https?:\/\//, /\.vip\b/, /\.cc\b/, /postimg/],
   },
 ];
+
+const TAG_SET = new Set<string>(REVIEW_TAGS);
+const MAX_RISK_SCORE = 100;
+
+export interface RiskInput {
+  title: string;
+  body?: string;
+  links?: readonly string[];
+}
+
+export interface RiskAssessment {
+  /** Deterministically ordered review tags (taxonomy order). */
+  tags: ReviewTag[];
+  /** Bounded integer score in [0, 100]. */
+  riskScore: number;
+  /** True when at least one sensitive-topic tag matched. */
+  needsReview: boolean;
+  /** Distinct normalized rules/terms that contributed evidence, sorted. */
+  evidence: string[];
+}
