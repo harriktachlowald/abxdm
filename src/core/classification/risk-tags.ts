@@ -98,3 +98,30 @@ export interface RiskAssessment {
   /** Distinct normalized rules/terms that contributed evidence, sorted. */
   evidence: string[];
 }
+
+export function isReviewTag(value: unknown): value is ReviewTag {
+  return typeof value === 'string' && TAG_SET.has(value);
+}
+
+/** Normalize and deduplicate review tags in canonical taxonomy order. */
+export function normalizeReviewTags(tags: readonly unknown[], label = 'reviewTags'): ReviewTag[] {
+  if (!Array.isArray(tags)) {
+    throw new ValidationError(`${label} must be an array`, { label });
+  }
+  const unique = new Set<ReviewTag>();
+  for (const tag of tags) {
+    if (!isReviewTag(tag)) {
+      throw new ValidationError(`Unknown review tag: ${String(tag)}`, { label });
+    }
+    unique.add(tag);
+  }
+  return REVIEW_TAGS.filter((tag) => unique.has(tag));
+}
+
+function textForMatching(input: RiskInput): string {
+  const body = input.body ?? '';
+  const linkText = (input.links ?? []).join(' ');
+  return normalizeEncodingArtifacts(`${input.title}\n${body}\n${linkText}`).toLowerCase();
+}
+
+/** Evaluate sensitive lottery / financial promotion rules against input text. */
