@@ -125,3 +125,39 @@ function textForMatching(input: RiskInput): string {
 }
 
 /** Evaluate sensitive lottery / financial promotion rules against input text. */
+export function assessRisk(input: RiskInput): RiskAssessment {
+  assertPlainObject(input, 'Risk assessment input');
+  if (typeof input.title !== 'string' || input.title.trim().length === 0) {
+    throw new ValidationError('Risk assessment input.title must be a non-empty string', { field: 'title' });
+  }
+  if (input.body !== undefined && typeof input.body !== 'string') {
+    throw new ValidationError('Risk assessment input.body must be a string', { field: 'body' });
+  }
+  if (input.links !== undefined && (!Array.isArray(input.links) || input.links.some((link) => typeof link !== 'string'))) {
+    throw new ValidationError('Risk assessment input.links must be an array of strings', { field: 'links' });
+  }
+
+  const text = textForMatching(input);
+  const matched = new Set<ReviewTag>();
+  const evidence = new Set<string>();
+  let rawScore = 0;
+
+  for (const rule of REVIEW_TAG_RULES) {
+    for (const [index, pattern] of rule.patterns.entries()) {
+      if (pattern.test(text)) {
+        matched.add(rule.tag);
+        evidence.add(`${rule.tag}:${index}`);
+        rawScore += Math.round(rule.weight / rule.patterns.length);
+      }
+    }
+  }
+
+  const tags = REVIEW_TAGS.filter((tag) => matched.has(tag));
+  const riskScore = tags.length === 0 ? 0 : Math.min(MAX_RISK_SCORE, Math.max(1, rawScore));
+  return {
+    tags,
+    riskScore,
+    needsReview: tags.length > 0,
+    evidence: [...evidence].sort(),
+  };
+}
