@@ -7,6 +7,7 @@
  */
 
 import { assertNonEmptyString, assertPlainObject } from '../utils/errors.ts';
+import { assessRisk, type ReviewTag } from './classification/index.ts';
 import type { Classification, ContentClass, ParsedDocument } from './types.ts';
 
 export interface ClassifierRule {
