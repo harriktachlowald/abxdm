@@ -13,6 +13,7 @@ import {
   stripInvisibleCharacters,
 } from '../utils/filename-parser/index.ts';
 import { sha256 } from '../utils/fs.ts';
+import { deriveStableId } from './index-builder/stable-id.ts';
 
 export interface DocumentMetadata {
   /** Stable identifier derived from the exact filename. */
