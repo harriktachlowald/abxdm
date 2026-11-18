@@ -48,7 +48,7 @@ export function parseDocumentName(filename: string): DocumentMetadata {
   const normalized = normalizeChineseTitle(basename);
 
   return {
-    id: sha256(filename).slice(0, 12),
+    id: deriveStableId({ path: filename, filename }),
     filename,
     publisher: normalized.source,
     year: normalized.year,
