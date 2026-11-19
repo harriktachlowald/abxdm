@@ -38,3 +38,11 @@ export function deriveStableId(input: StableIdInput): string {
   ].join('|');
   return createHash('sha256').update(canonical, 'utf8').digest('hex').slice(0, STABLE_ID_LENGTH);
 }
+
+/** Validate a stable ID including its optional collision-suffix form. */
+export function assertStableId(value: unknown, label = 'document id'): string {
+  if (typeof value !== 'string' || !ID_PATTERN.test(value)) {
+    throw new ValidationError(`Invalid ${label}: ${String(value)}`, { label });
+  }
+  return value;
+}
