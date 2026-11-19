@@ -63,7 +63,6 @@ export function buildDocumentRecord(
   corpusRelativeDir: string,
   content: string,
 ): CatalogDocument {
-  const metadata = parseDocumentName(filename);
   const normalizedDir = corpusRelativeDir.replace(/\\/g, '/').replace(/\/+$/, '');
   return {
     ...metadata,
