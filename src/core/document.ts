@@ -64,6 +64,9 @@ export function buildDocumentRecord(
   content: string,
 ): CatalogDocument {
   const normalizedDir = corpusRelativeDir.replace(/\\/g, '/').replace(/\/+$/, '');
+  const pathValue = normalizedDir ? `${normalizedDir}/${filename}` : filename;
+  const contentSha256 = sha256(content);
+  const metadata = parseDocumentName(filename);
   return {
     ...metadata,
     path: normalizedDir ? `${normalizedDir}/${filename}` : filename,
