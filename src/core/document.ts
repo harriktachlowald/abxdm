@@ -69,7 +69,8 @@ export function buildDocumentRecord(
   const metadata = parseDocumentName(filename);
   return {
     ...metadata,
-    path: normalizedDir ? `${normalizedDir}/${filename}` : filename,
+    id: deriveStableId({ path: pathValue, filename, sha256: contentSha256 }),
+    path: pathValue,
     bytes: Buffer.byteLength(content, 'utf8'),
     sha256: sha256(content),
   };
