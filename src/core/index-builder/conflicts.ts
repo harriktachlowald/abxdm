@@ -24,3 +24,30 @@ export interface ConflictRecord {
   keptId: string;
 }
 
+export interface ResolvableRecord {
+  id?: string;
+  path: string;
+  filename: string;
+  sha256: string;
+  [key: string]: unknown;
+}
+
+export interface ResolveOptions {
+  policy?: ConflictPolicy;
+}
+
+export interface ResolutionResult<T extends ResolvableRecord> {
+  /** Surviving records in deterministic sorted order with resolved stable IDs. */
+  records: T[];
+  /** Every detected conflict, in deterministic order. */
+  conflicts: ConflictRecord[];
+  /** Number of discarded duplicate records. */
+  dropped: number;
+}
+
+function compareRecords(a: ResolvableRecord, b: ResolvableRecord): number {
+  return compareText(a.path, b.path)
+    || compareText(a.sha256, b.sha256)
+    || compareText(a.filename, b.filename);
+}
+
