@@ -72,6 +72,6 @@ export function buildDocumentRecord(
     id: deriveStableId({ path: pathValue, filename, sha256: contentSha256 }),
     path: pathValue,
     bytes: Buffer.byteLength(content, 'utf8'),
-    sha256: sha256(content),
+    sha256: contentSha256,
   };
 }
