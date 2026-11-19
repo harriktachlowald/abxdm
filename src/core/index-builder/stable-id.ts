@@ -22,3 +22,19 @@ export function compareText(a: string, b: string): number {
   }
   return a < b ? -1 : 1;
 }
+
+/**
+ * Derive a stable ID from the encoding-normalized relative path and filename.
+ * Removing BOM/zero-width/full-width artifacts keeps the ID unchanged when a
+ * legacy filename is cleaned, while content digest disambiguates identical names.
+ */
+export function deriveStableId(input: StableIdInput): string {
+  assertNonEmptyString(input.path, 'stable id path');
+  assertNonEmptyString(input.filename, 'stable id filename');
+  const canonical = [
+    normalizeEncodingArtifacts(input.path.replace(/\\/g, '/')),
+    normalizeEncodingArtifacts(input.filename),
+    input.sha256 ?? '',
+  ].join('|');
+  return createHash('sha256').update(canonical, 'utf8').digest('hex').slice(0, STABLE_ID_LENGTH);
+}
