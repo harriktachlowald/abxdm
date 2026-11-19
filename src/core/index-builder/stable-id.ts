@@ -46,3 +46,16 @@ export function assertStableId(value: unknown, label = 'document id'): string {
   }
   return value;
 }
+
+/** Allocate unique IDs in sorted order, suffixing collisions deterministically. */
+export function allocateStableIds(keys: readonly StableIdInput[]): Map<string, string> {
+  const baseToCount = new Map<string, number>();
+  const result = new Map<string, string>();
+  for (const key of keys) {
+    const base = deriveStableId(key);
+    const occurrence = (baseToCount.get(base) ?? 0) + 1;
+    baseToCount.set(base, occurrence);
+    result.set(`${key.path}\0${key.filename}\0${key.sha256 ?? ''}`, occurrence === 1 ? base : `${base}-${occurrence}`);
+  }
+  return result;
+}
