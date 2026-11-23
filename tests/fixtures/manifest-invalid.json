@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": null,
+  "corpusRoot": "tests/fixtures/corpus",
+  "count": 1,
+  "uniqueSha256": 1,
+  "publishers": [],
+  "years": [],
+  "documents": [
+    {
+      "id": "not-a-stable-id",
+      "filename": "broken.md",
+      "path": "tests/fixtures/corpus/broken.md",
+      "publisher": null,
+      "year": null,
+      "title": "Broken",
+      "section": "Broken",
+      "hasInvisibleCharacters": false,
+      "bytes": 5,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "conflicts": []
+}
