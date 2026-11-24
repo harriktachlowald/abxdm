@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": null,
+  "corpusRoot": "tests/fixtures/corpus",
+  "count": 4,
+  "uniqueSha256": 4,
+  "publishers": [
+    "全球观察",
+    "国华财经",
+    "资金财经"
+  ],
+  "years": [
+    2024,
+    2026
+  ],
+  "documents": [
+    {
+      "id": "22048ff7837a",
+      "filename": "2024知识一览：大发倍投5期计划--资金财经.md",
+      "publisher": "资金财经",
+      "year": 2024,
+      "title": "知识一览:大发倍投5期计划",
+      "section": "知识一览",
+      "hasInvisibleCharacters": false,
+      "path": "./2024知识一览：大发倍投5期计划--资金财经.md",
+      "bytes": 112,
+      "sha256": "f53234ef692bda42e3467cc3ba8f034aecbc0ea1423b92e0437ef2e571b7d5f4"
+    },
+    {
+      "id": "6ba26bce9fc1",
+      "filename": "2026 抖音标准告知10分快﻿3单双倍投揽--国华财经.md",
+      "publisher": "国华财经",
+      "year": 2026,
+      "title": "抖音标准告知10分快3单双倍投揽",
+      "section": "抖音标准告知10分快3单双倍投揽",
+      "hasInvisibleCharacters": true,
+      "path": "./2026 抖音标准告知10分快﻿3单双倍投揽--国华财经.md",
+      "bytes": 67,
+      "sha256": "ee702bab7f219e048e3ff146ecbbb43ca9c421fca1e5394cd540434b4a6462b5"
+    },
+    {
+      "id": "d07f148e90a1",
+      "filename": "2026变化解读｜彩票1分快3app--全球观察.md",
+      "publisher": "全球观察",
+      "year": 2026,
+      "title": "变化解读|彩票1分快3app",
+      "section": "变化解读",
+      "hasInvisibleCharacters": false,
+      "path": "./2026变化解读｜彩票1分快3app--全球观察.md",
+      "bytes": 299,
+      "sha256": "24bf4d406714ef8729069a7e7d0458027c273be7f778ae98ea270d464744feff"
+    },
+    {
+      "id": "543fbdfa79fd",
+      "filename": "说明文档.md",
+      "publisher": null,
+      "year": null,
+      "title": "说明文档",
+      "section": "说明文档",
+      "hasInvisibleCharacters": false,
+      "path": "./说明文档.md",
+      "bytes": 70,
+      "sha256": "cdfbc4374cdef73d9728933ad566ad7988adcf51d88b2820afc17253a5faa2b9"
+    }
+  ],
+  "conflicts": []
+}
