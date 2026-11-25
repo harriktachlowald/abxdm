@@ -19,10 +19,10 @@ describe('validation helpers', () => {
 
   it('rejects unsafe relative paths', () => {
     assert.equal(assertSafeRelativePath('docs/content/raw/a.md', 'path'), 'docs/content/raw/a.md');
-    assert.throws(() => assertSafeRelativePath('../a.md', 'path'), ValidationError);
-    assert.throws(() => assertSafeRelativePath('/abs/a.md', 'path'), ValidationError);
-    assert.throws(() => assertSafeRelativePath('dir\\a.md', 'path'), ValidationError);
-    assert.throws(() => assertSafeRelativePath('a\0.md', 'path'), ValidationError);
+    assert.throws(() => assertSafeRelativePath('../a.md', 'path'), UnsafePathSegmentError);
+    assert.throws(() => assertSafeRelativePath('/abs/a.md', 'path'), UnsafePathSegmentError);
+    assert.throws(() => assertSafeRelativePath('dir\\a.md', 'path'), UnsafePathSegmentError);
+    assert.throws(() => assertSafeRelativePath('a\0.md', 'path'), UnsafePathSegmentError);
   });
 
   it('validates plain objects', () => {
