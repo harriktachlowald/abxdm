@@ -5,6 +5,7 @@ import {
   assertNonEmptyString,
   assertPlainObject,
   assertSafeRelativePath,
+  UnsafePathSegmentError,
   ValidationError,
 } from '../../src/utils/errors.ts';
 import { resolveContainedPath, sha256 } from '../../src/utils/fs.ts';
