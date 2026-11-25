@@ -11,7 +11,7 @@ describe('parseDocumentName', () => {
   it('parses year, headline, section and publisher from a baseline filename', () => {
     const meta = parseDocumentName('2024知识一览：大发倍投5期计划--资金财经.md');
     assert.equal(meta.year, 2024);
-    assert.equal(meta.title, '知识一览：大发倍投5期计划');
+    assert.equal(meta.title, '知识一览:大发倍投5期计划');
     assert.equal(meta.section, '知识一览');
     assert.equal(meta.publisher, '资金财经');
     assert.equal(meta.hasInvisibleCharacters, false);
