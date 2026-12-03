@@ -100,3 +100,32 @@ Exports interfaces `LoadedDocument`, `ParsedDocument`, `Classification`, `IndexE
 
 ## Utilities
 
+### `src/utils/errors.ts`
+
+- `ERROR_CODES`, `ErrorCode`, `ErrorContext`.
+- `CatalogError(message, code?, context?, detail?)` with `toDiagnosticLine(): string`.
+- Subclasses: `ValidationError`, `DocumentNotFoundError`, `CatalogNotFoundError`, `PathEscapeError`, `InvalidJsonError`, `InvalidArgumentError`, `EmptyBodyError`, `InvalidUtf8Error`, `MalformedFrontMatterError`, `DuplicateSlugError`, `UnsafePathSegmentError`.
+- Boundary helpers: `assertNonEmptyString`, `assertSafePathSegment`, `assertSafeRelativePath`, `assertPlainObject`, `assertPositiveInteger`, `toCatalogError`.
+
+### `src/utils/fs.ts`
+
+- `MarkdownFile`, `resolveContainedPath(root, relativePath)`, `ensureDirectory(dir)`, `listMarkdownFiles(corpusRoot)`, `readUtf8File(absolutePath)`, `readJsonFile(absolutePath)`, `sha256(content)`, `writeJsonFile(absolutePath, data, pretty?)`.
+
+### `src/utils/filename-parser/index.ts`
+
+Re-exports from `encoding.ts` (`detectEncodingArtifacts`, `hasInvisibleCharacters`, `normalizeEncodingArtifacts`, `stripInvisibleCharacters`, `toHalfWidthAscii`, `EncodingArtifactReport`), `date.ts` (`isValidCalendarDate`, `normalizeDate`, `parseBodyUpdateDate`, `parseDate`, `ParsedDate`) and `title.ts` (`normalizeChineseTitle`, `NormalizedTitle`).
+
+### `src/utils/logging/index.ts`
+
+- `LogLevel`, `Logger`, `LoggerOptions`, `createLogger(options?)` (defaults to stderr, level `warn`), `defaultLogger`, `withErrorLogging(stage, operation, logger?)`.
+
+## CLI reference
+
+Both CLIs share `--root DIR`, `--out FILE`, `--compact`, `-h/--help`. Unknown flags or missing option values raise `INVALID_ARGUMENT`.
+
+```bash
+node scripts/build-catalog.ts --root docs/content/raw --out docs/content/catalog.json --compact
+node scripts/build-content-index.ts --root docs/content/raw --out docs/content/index.json --compact
+```
+
+On failure, the CLI writes `[CODE] message` to stderr and exits with code `1`. On success it writes the output path and a summary line to stdout.
