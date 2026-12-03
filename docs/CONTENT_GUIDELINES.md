@@ -66,3 +66,15 @@ status: raw
 
 Only these six fields are allowed; unknown fields, duplicate keys, multiline values, unterminated `---` blocks and malformed `key: value` lines raise `ValidationError`. Use `deriveFrontMatter(filename, { content })` to generate valid metadata from a legacy filename and body, and `serializeFrontMatter(metadata)` to write the block.
 
+## Dates and identifiers
+
+- **Date precedence** (`resolveDocumentDate`): body `更新时间` > date in filename > `fallbackDate`. Dates are normalized to `YYYY-MM-DD` and validated as real calendar dates (`isValidCalendarDate`).
+- **Stable IDs** (`deriveStableId`): first 12 hex characters of the SHA-256 digest of the encoding-normalized `path|filename|sha256`. Content digest disambiguates identical filenames; `resolveConflicts` suffixes collisions with `-2`, `-3`, …
+- **Slugs** (`buildSlug`): year prefix (when available) + ASCII words from category/title/source (max 40 characters) + 8 hex characters of a SHA-256 digest of the normalized metadata fields.
+
+## Classification and review workflow
+
+1. `classifyDocument` assigns `promotional`, `informational` or `unclassified` with a confidence in `[0, 1]` and the ordered list of matched rule IDs. Promotional signals include lottery/gambling brands, deposit incentives and external links; editorial section words (科普、解读、指南、课堂、观察、报告、速览、榜单、专栏) contribute informational weight.
+2. `assessRisk` in `src/core/classification/risk-tags.ts` produces a deterministic review assessment using the closed tag taxonomy `lottery-gambling`, `financial-promotion`, `guaranteed-return`, `mentor-solicitation`, `deposit-incentive`, `suspicious-link` and a bounded `riskScore` in `[0, 100]`. `needsReview` is `true` when any tag matches.
+3. `extractLinks` normalizes obfuscated external URLs; unique sorted links are attached to each index entry and aggregated into `linkHosts`.
+
