@@ -38,3 +38,31 @@ Parsing rules implemented in `src/utils/filename-parser/title.ts` and `src/core/
 - If a document carries an `更新时间` timestamp, use `更新时间：YYYY年MM月DD日HH时MM分SS秒` so `parseBodyUpdateDate` can extract it.
 - Body length is capped at `1_000_000` characters by default (`ParseOptions.maxBodyLength`).
 
+## Front-matter schema
+
+Optional leading front-matter is validated against `schemas/content.schema.json` and `src/core/metadata/schema.ts`:
+
+```markdown
+---
+title: 变化解读｜彩票1分快3app
+category: 变化解读
+source: 全球观察
+slug: 2026-变化解读-8a1b2c3d
+date: 2026-09-06
+status: raw
+---
+
+正文内容
+```
+
+| Field | Rule |
+| --- | --- |
+| `title` | Non-empty single-line string, 1–200 characters |
+| `category` | Non-empty single-line string, 1–80 characters |
+| `source` | Non-empty single-line string, 1–80 characters |
+| `slug` | Lowercase ASCII words separated by single hyphens, 4–96 characters, matching `^[a-z0-9]+(?:-[a-z0-9]+)*$` |
+| `date` | Real calendar date `YYYY-MM-DD` (years 1900–2100; no rollover) |
+| `status` | One of `raw`, `draft`, `reviewed`, `published`, `archived` |
+
+Only these six fields are allowed; unknown fields, duplicate keys, multiline values, unterminated `---` blocks and malformed `key: value` lines raise `ValidationError`. Use `deriveFrontMatter(filename, { content })` to generate valid metadata from a legacy filename and body, and `serializeFrontMatter(metadata)` to write the block.
+
