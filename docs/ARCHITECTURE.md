@@ -45,3 +45,13 @@ src/core/                         Domain logic
     └── conflicts.ts              resolveConflicts (first-wins / last-wins / error)
 ```
 
+## Two pipelines
+
+### 1. Baseline catalog (`src/core/catalog.ts`)
+
+`buildCatalog(corpusRoot, options)` lists `*.md` files via `src/utils/fs.ts`, reads each as UTF-8, builds a `CatalogDocument` with `buildDocumentRecord`, runs `resolveConflicts` to guarantee unique paths and stable IDs, then aggregates `publishers`, `years`, `count` and `uniqueSha256`.
+
+`validateCatalog` enforces the manifest contract (field types, 12-hex stable IDs, 64-hex SHA-256 digests, no duplicate paths or IDs, deterministic codepoint path sorting, `count === documents.length`). `loadCatalog` reads JSON from disk, converts a missing file to `CATALOG_NOT_FOUND` and malformed JSON to `INVALID_JSON`, then delegates to `validateCatalog`.
+
+`scripts/build-catalog.ts` calls `buildCatalog`, validates, writes the JSON file, reloads and re-validates it before reporting success.
+
