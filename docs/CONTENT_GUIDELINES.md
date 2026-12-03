@@ -1,0 +1,32 @@
+# Content Contribution Guidelines
+
+This guide describes how to add, clean and review documents in `docs/content/raw/` and how to keep the generated catalog and content index consistent.
+
+> **Scope note:** The existing corpus consists of legacy Chinese-language web articles (many about lottery/gambling promotion). It is archived for analysis and classification, not endorsed. New contributions must follow the conventions below and should avoid adding promotional or misleading financial material.
+
+## File naming convention
+
+Legacy filenames carry structured metadata. The canonical pattern is:
+
+```text
+<year><separator><section><headline>--<publisher>.md
+```
+
+Examples:
+
+- `2024知识一览：大发倍投5期计划--资金财经.md`
+- `2026变化解读｜彩票1分快3app--全球观察.md`
+- `说明文档.md` (plain document: `year = null`, `publisher = null`)
+
+Parsing rules implemented in `src/utils/filename-parser/title.ts` and `src/core/document.ts`:
+
+1. The filename must be a plain `.md` basename (no path separators, no NUL).
+2. Invisible characters (BOM `U+FEFF`, zero-width `U+200B–U+200F`, `U+2060–U+206F`, bidi overrides `U+202A–U+202E`) are stripped before splitting and flagged as `hasInvisibleCharacters: true`.
+3. Full-width ASCII letters/digits are converted to half-width; full-width punctuation such as `：` and `｜` is preserved for baseline title compatibility.
+4. The publisher (`source`) is the text after the **last** `--` separator. An empty suffix yields `publisher: null`.
+5. A leading four-digit year (`19xx`/`20xx`) is removed from the headline and stored as `year`.
+6. `section` (`category`) is the leading label before the first `：`, `:`, `｜` or `|` in the cleaned title. If none exists, it equals the title.
+7. `title` is the cleaned headline without the year prefix and publisher suffix.
+
+**Do not** rename existing corpus files: `id` derives from the exact filename and content digest, and renaming breaks traceability against the baseline catalog.
+
