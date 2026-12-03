@@ -78,3 +78,25 @@ Exports interfaces `LoadedDocument`, `ParsedDocument`, `Classification`, `IndexE
 
 - `buildSlug({ title, category?, source?, year?, date? }): string` — deterministic ASCII slug with an 8-hex digest suffix.
 
+### `src/core/classification/risk-tags.ts` (re-exported by `src/core/classification/index.ts`)
+
+- `REVIEW_TAGS`: `lottery-gambling`, `financial-promotion`, `guaranteed-return`, `mentor-solicitation`, `deposit-incentive`, `suspicious-link`.
+- `REVIEW_TAG_RULES`, `ReviewTag`, `ReviewTagRule`, `RiskInput`, `RiskAssessment`.
+- `assessRisk(input): RiskAssessment` — returns `{ tags, riskScore, needsReview, evidence }` with `riskScore` bounded to `[0, 100]`.
+- `isReviewTag(value)`, `normalizeReviewTags(tags, label?)` — canonical taxonomy validation and ordering.
+
+### `src/core/index-builder/stable-id.ts`
+
+- `STABLE_ID_LENGTH` (`12`), `StableIdInput`.
+- `deriveStableId(input): string` — 12-hex SHA-256 prefix of encoding-normalized `path|filename|sha256`.
+- `assertStableId(value, label?): string` — validates `^[0-9a-f]{12}(?:-[2-9]\d*)?$`.
+- `compareText(a, b): number` — ICU-independent codepoint ordering.
+- `allocateStableIds(keys): Map<string, string>` — collision-suffixed IDs for key tuples.
+
+### `src/core/index-builder/conflicts.ts`
+
+- `ConflictPolicy = 'first-wins' | 'last-wins' | 'error'`, `CONFLICT_POLICIES`, `ConflictRecord`, `ResolvableRecord`, `ResolveOptions`, `ResolutionResult`.
+- `resolveConflicts(input, options?)` — deterministic duplicate-path and ID-collision resolution; throws `ValidationError` under `policy: 'error'`.
+
+## Utilities
+
