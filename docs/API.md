@@ -23,3 +23,28 @@ All modules are ESM TypeScript files under `src/` and run directly on Node.js 22
 | `buildDocumentRecord(filename, corpusRelativeDir, content)` | Produces a `CatalogDocument` with UTF-8 byte length, SHA-256 digest and stable ID. |
 | `stripInvisibleCharacters` | Re-export of the encoding helper. |
 
+## Content pipeline
+
+### `src/core/pipeline.ts`
+
+- `runContentPipeline(corpusRoot, options?: ContentPipelineOptions): Promise<ContentPipelineResult>` — orchestrates load → parse → classify → index and validates the result. `ContentPipelineOptions` combines `LoadOptions`, `ParseOptions`, `ClassifierOptions` and `corpusRootLabel`. `ContentPipelineResult` is `{ index, pairs, totalBytes }`.
+
+### `src/core/loader.ts`
+
+- `loadCorpus(corpusRoot, options?: LoadOptions): Promise<LoadResult>` — reads Markdown files in deterministic filename order, verifying path containment.
+- `LoadOptions`: `limit` (positive integer), `include` (exact relative filenames), `maxBytes` (non-negative integer).
+- `LoadResult`: `{ documents: LoadedDocument[], totalBytes: number }`.
+
+### `src/core/parser.ts`
+
+- `parseDocument(document: LoadedDocument, options?: ParseOptions): ParsedDocument` — pure transformation; strips BOM/CRLF, parses front-matter, extracts normalized links and body date, enforces `maxBodyLength` (default `1_000_000`).
+- `extractLinks(content: string): string[]` — extracts and normalizes `http(s)` URLs, including dotted/underlined obfuscations; deduplicated and sorted.
+- `ParseOptions`: `maxBodyLength` (positive integer), `requireFrontMatter` (boolean, default `false`).
+
+### `src/core/classifier.ts`
+
+- `classifyText(input: ClassificationInput, options?: ClassifierOptions): Classification` — weighted regex classification over `title + body`; returns `{ category, confidence, rules, links }`.
+- `classifyDocument(document: ParsedDocument, options?: ClassifierOptions): Classification` — convenience wrapper around `classifyText`.
+- `ClassifierRule`: `{ id, category, weight, patterns: readonly RegExp[] }`. `ClassifierOptions`: `{ rules? }`.
+- Default rules: `gambling-brand` (3), `deposit-incentive` (2), `external-link` (1), `editorial-section` (1).
+
