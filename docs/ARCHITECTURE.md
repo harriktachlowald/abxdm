@@ -7,3 +7,41 @@
 
 The raw corpus lives in `docs/content/raw/` and is treated as immutable input. Source code, tests and generated artifacts are strictly separated from it.
 
+## Layered layout
+
+```text
+scripts/                          CLI entry points (thin argument parsing + exit codes)
+├── build-catalog.ts              --root / --out / --compact / --help
+└── build-content-index.ts        --root / --out / --compact / --help
+
+src/utils/                        Pure primitives, no corpus/domain knowledge
+├── errors.ts                     CatalogError hierarchy, ERROR_CODES, boundary assertions
+├── fs.ts                         Path containment, UTF-8 reads, SHA-256, JSON writes
+├── filename-parser/
+│   ├── encoding.ts               BOM / zero-width / bidi / full-width / mojibake cleanup
+│   ├── date.ts                   Chinese, ISO-like and compact date parsing + calendar validation
+│   ├── title.ts                  Legacy filename -> title, section, publisher, year
+│   └── index.ts                  Barrel exports
+└── logging/index.ts              Structured stderr diagnostics (createLogger, withErrorLogging)
+
+src/core/                         Domain logic
+├── document.ts                   parseDocumentName, buildDocumentRecord (catalog document shape)
+├── catalog.ts                    buildCatalog, validateCatalog, loadCatalog
+├── types.ts                      LoadedDocument, ParsedDocument, Classification, IndexEntry, ContentIndex
+├── loader.ts                     Stage 1: disk -> LoadedDocument[]
+├── parser.ts                     Stage 2: LoadedDocument -> ParsedDocument
+├── classifier.ts                 Stage 3: ParsedDocument -> Classification
+├── index.ts                      Stage 4: pairs -> ContentIndex + validateContentIndex
+├── pipeline.ts                   runContentPipeline orchestration
+├── metadata/
+│   ├── schema.ts                 Six-field front-matter parse/validate/serialize
+│   ├── front-matter.ts           deriveFrontMatter, resolveDocumentDate, extractFilenameStem
+│   └── slug.ts                   Deterministic ASCII slug with 8-hex digest suffix
+├── classification/
+│   ├── risk-tags.ts              Sensitive-topic review tags and bounded risk score
+│   └── index.ts                  Barrel exports
+└── index-builder/
+    ├── stable-id.ts              deriveStableId, assertStableId, compareText, allocateStableIds
+    └── conflicts.ts              resolveConflicts (first-wins / last-wins / error)
+```
+
