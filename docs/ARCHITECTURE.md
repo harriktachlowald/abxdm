@@ -55,3 +55,29 @@ src/core/                         Domain logic
 
 `scripts/build-catalog.ts` calls `buildCatalog`, validates, writes the JSON file, reloads and re-validates it before reporting success.
 
+### 2. Content pipeline (`src/core/pipeline.ts`)
+
+`runContentPipeline(corpusRoot, options)` wires four independently usable stages:
+
+| Stage | Module | Input | Output |
+| --- | --- | --- | --- |
+| 1. Load | `loader.ts` | corpus root + `LoadOptions` (`limit`, `include`, `maxBytes`) | `LoadResult { documents, totalBytes }` |
+| 2. Parse | `parser.ts` | `LoadedDocument` + `ParseOptions` (`maxBodyLength`, `requireFrontMatter`) | `ParsedDocument` |
+| 3. Classify | `classifier.ts` | `ParsedDocument` + `ClassifierOptions` (`rules`) | `Classification` |
+| 4. Index | `index.ts` | `IndexedDocumentPair[]` + `IndexBuildOptions` | `ContentIndex` |
+
+The result is `{ index, pairs, totalBytes }`. `scripts/build-content-index.ts` writes `index` to `docs/content/index.json` after `validateContentIndex`.
+
+**Parsing details:** `parseDocument` extracts optional `---` fenced front-matter (flat `key: value` subset, six required fields), strips a leading BOM, normalizes CRLF to LF, enforces `maxBodyLength` (default `1_000_000` characters), extracts external `http(s)` URLs (including dotted/underlined obfuscations) and reads the body `更新时间` timestamp.
+
+**Classification details:** `classifyText` evaluates ordered weighted `RegExp` rules (`gambling-brand` w=3, `deposit-incentive` w=2, `external-link` w=1, `editorial-section` w=1) over lowercased `title + normalizedBody`. Links add the `external-link` rule when no pattern matched. The winning bucket is `promotional` when promotional >= informational, otherwise `informational`; when no rule matches the bucket is `unclassified` with confidence `0`. Confidence is `winningScore / totalScore` rounded to four decimals and clamped to `[0, 1]`. Rules can be overridden via `ClassifierOptions.rules`.
+
+**Index aggregation:** `buildContentIndex` prefers front-matter fields over filename-derived metadata (`title`, `section`/`category`, `publisher`/`source`, `date`, `slug`), falls back to `bodyDate` and `buildSlug`, sorts entries by `path` (`zh-CN` locale), and computes `classes`, `publishers`, `years`, `linkHosts` and `uniqueSha256`.
+
+## Identifiers and normalization
+
+- **Stable ID:** `deriveStableId` hashes `normalizeEncodingArtifacts(path) | normalizeEncodingArtifacts(filename) | sha256` and takes the first 12 hex characters. Encoding cleanup keeps IDs stable when a legacy filename is sanitized; the optional content digest disambiguates otherwise identical names. `resolveConflicts` appends `-2`, `-3`, … for hash collisions.
+- **Slug:** `buildSlug` concatenates an optional year prefix, up to 40 characters of ASCII words from `category + title + source`, and an 8-hex SHA-256 digest of the normalized metadata fields.
+- **Encoding:** `normalizeEncodingArtifacts` removes BOM/zero-width/bidi characters, repairs common UTF-8-as-Windows-1252 mojibake, converts full-width ASCII to half-width, and collapses whitespace while preserving CJK text. `hasInvisibleCharacters` flags BOM/zero-width/bidi presence for downstream cleaning.
+- **Dates:** `isValidCalendarDate` bounds years to `1900..2100` and rejects rollovers such as `2026-02-30`. Date precedence in `resolveDocumentDate` is `bodyDate > filenameDate > fallbackDate`.
+
