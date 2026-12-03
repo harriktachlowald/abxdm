@@ -30,3 +30,11 @@ Parsing rules implemented in `src/utils/filename-parser/title.ts` and `src/core/
 
 **Do not** rename existing corpus files: `id` derives from the exact filename and content digest, and renaming breaks traceability against the baseline catalog.
 
+## Encoding and body conventions
+
+- Files must be valid UTF-8, without a leading BOM. Normalize CRLF to LF.
+- Remove zero-width and bidi control characters from both filenames and bodies; record `hasInvisibleCharacters` when present in the original filename.
+- Keep the body free of `---` fenced front-matter unless it conforms to the six-field schema below.
+- If a document carries an `更新时间` timestamp, use `更新时间：YYYY年MM月DD日HH时MM分SS秒` so `parseBodyUpdateDate` can extract it.
+- Body length is capped at `1_000_000` characters by default (`ParseOptions.maxBodyLength`).
+
