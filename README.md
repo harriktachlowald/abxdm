@@ -72,7 +72,7 @@ npm test
 # 重新生成基线清单（默认写入 docs/content/catalog.json）
 npm run catalog:build
 
-# 生成并校验清单
+# 生成并校验清单（生成后重新加载并输出文档数）
 npm run catalog:verify
 
 # 直接调用 CLI（支持自定义路径与紧凑输出）
