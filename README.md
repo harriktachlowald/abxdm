@@ -42,6 +42,8 @@ abxdm/
 │           └── raw/              # 原始 Markdown 语料（500 个文件）
 ```
 
+> 上图中 `tests/`、`docs/` 位于仓库根目录，与 `src/` 平级。
+
 ## 环境要求
 
 - Node.js >= 22.0.0（原生支持直接执行 `.ts` 与 `node --test`）
