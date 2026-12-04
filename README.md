@@ -1,6 +1,6 @@
 # abxdm — Markdown Corpus Catalog
 
-工具化管理与基线编目 `docs/content/raw/` 中的原始 Markdown 语料。项目使用零依赖 TypeScript（Node.js 22 原生运行 `.ts`），提供目录扫描、文件名元数据解析、SHA-256 指纹与清单校验能力。
+工具化管理与基线编目 `docs/content/raw/` 中的原始 Markdown 语料。项目使用零依赖 TypeScript（Node.js 22 原生运行 `.ts`），提供目录扫描、文件名元数据解析、编码清洗、SHA-256 指纹、确定性分类、清单校验与结构化内容索引能力。
 
 ## 目录结构
 
