@@ -78,3 +78,26 @@ Only these six fields are allowed; unknown fields, duplicate keys, multiline val
 2. `assessRisk` in `src/core/classification/risk-tags.ts` produces a deterministic review assessment using the closed tag taxonomy `lottery-gambling`, `financial-promotion`, `guaranteed-return`, `mentor-solicitation`, `deposit-incentive`, `suspicious-link` and a bounded `riskScore` in `[0, 100]`. `needsReview` is `true` when any tag matches.
 3. `extractLinks` normalizes obfuscated external URLs; unique sorted links are attached to each index entry and aggregated into `linkHosts`.
 
+## Step-by-step contribution checklist
+
+1. Add or update the `.md` file in `docs/content/raw/` following the naming and encoding rules above.
+2. Check front-matter (if present) with `validateFrontMatter` or derive it via `deriveFrontMatter`.
+3. Regenerate both artifacts:
+
+   ```bash
+   npm run catalog:build
+   npm run catalog:verify
+   node scripts/build-content-index.ts --out docs/content/index.json
+   ```
+
+4. Review the diff in `docs/content/catalog.json` and `docs/content/index.json`. Expect `count`, `uniqueSha256`, `publishers`, `years`, `classes` and `linkHosts` to change only for intentional reasons.
+5. Run `npm test` and add a unit test in `tests/unit/` (plus a fixture in `tests/fixtures/` if needed) for any new parser, classifier or validation behavior.
+6. Record user-visible behavior changes in `CHANGELOG.md`.
+
+## Do / Don't
+
+- **Do** keep filenames stable, use UTF-8 without BOM, prefer explicit `更新时间` timestamps, and validate generated JSON before committing.
+- **Do** use `tests/fixtures/` for test corpora so unit tests stay fast and independent of `docs/content/raw/`.
+- **Don't** add path separators, control characters or invisible characters to filenames; `extractFilenameStem` and `assertSafePathSegment` reject them.
+- **Don't** hand-edit `catalog.json` or `index.json`; regenerate them from the CLI so deterministic ordering, IDs and digest checks stay consistent.
+- **Don't** introduce `..` or absolute paths in `include` filters or manifest paths — `resolveContainedPath` enforces corpus-root containment with `PATH_ESCAPE`.
