@@ -69,7 +69,7 @@ npm test
 ## 常用命令
 
 ```bash
-# 重新生成基线清单
+# 重新生成基线清单（默认写入 docs/content/catalog.json）
 npm run catalog:build
 
 # 生成并校验清单
