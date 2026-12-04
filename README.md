@@ -47,7 +47,24 @@ abxdm/
 ## 环境要求
 
 - Node.js >= 22.0.0（原生支持直接执行 `.ts` 与 `node --test`）
-- 无需安装第三方依赖
+- 无需安装第三方依赖（`npm install` 不是必需步骤）
+
+## 安装与快速开始
+
+仓库自带全部源码与语料，直接克隆即可使用：
+
+```bash
+git clone <repository-url> abxdm
+cd abxdm
+node --version   # 需要 v22.0.0 或更高
+
+# 校验当前清单与运行单元测试
+npm run catalog:build
+npm run catalog:verify
+npm test
+```
+
+如需从 npm 脚本运行，所有命令均通过 `package.json` 定义；无需构建产物或编译步骤。
 
 ## 常用命令
 
