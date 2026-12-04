@@ -75,6 +75,9 @@ npm run catalog:build
 # 生成并校验清单（生成后重新加载并输出文档数）
 npm run catalog:verify
 
+# 生成结构化内容索引（load -> parse -> classify -> index）
+node scripts/build-content-index.ts --out docs/content/index.json
+
 # 直接调用 CLI（支持自定义路径与紧凑输出）
 node scripts/build-catalog.ts --root docs/content/raw --out docs/content/catalog.json
 node scripts/build-catalog.ts --compact --help
