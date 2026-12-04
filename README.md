@@ -81,6 +81,7 @@ node scripts/build-content-index.ts --out docs/content/index.json
 # 直接调用 CLI（支持自定义路径与紧凑输出）
 node scripts/build-catalog.ts --root docs/content/raw --out docs/content/catalog.json
 node scripts/build-catalog.ts --compact --help
+node scripts/build-content-index.ts --root docs/content/raw --compact
 
 # 运行单元测试 / 带覆盖率运行
 npm test
