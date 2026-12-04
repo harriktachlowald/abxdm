@@ -12,7 +12,8 @@ abxdm/
 ├── schemas/
 │   └── content.schema.json       # 六字段 front-matter JSON Schema（draft 2020-12）
 ├── scripts/
-│   └── build-catalog.ts          # 生成 docs/content/catalog.json 的 CLI
+│   ├── build-catalog.ts          # 生成基线清单 catalog.json 的 CLI
+│   └── build-content-index.ts    # 运行内容流水线生成 index.json 的 CLI
 ├── src/
 │   ├── core/
 │   │   ├── catalog.ts            # 清单生成、校验与加载
