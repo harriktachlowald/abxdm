@@ -9,6 +9,8 @@ abxdm/
 ├── README.md                     # 本使用文档
 ├── CHANGELOG.md                  # 版本变更记录
 ├── package.json                  # npm 脚本入口
+├── schemas/
+│   └── content.schema.json       # 六字段 front-matter JSON Schema（draft 2020-12）
 ├── scripts/
 │   └── build-catalog.ts          # 生成 docs/content/catalog.json 的 CLI
 ├── src/
