@@ -17,16 +17,29 @@ abxdm/
 ├── src/
 │   ├── core/
 │   │   ├── catalog.ts            # 清单生成、校验与加载
-│   │   └── document.ts           # 文件名解析、元数据与内容指纹
-│   └── utils/
-│       ├── errors.ts             # 类型化错误与边界校验辅助函数
-│       └── fs.ts                 # 路径约束、UTF-8 读取与 JSON 写入
-├── tests/
-│   └── unit/                     # 核心逻辑单元测试
-└── docs/
-    └── content/
-        ├── catalog.json          # 语料基线清单（schemaVersion: 1）
-        └── raw/                  # 原始 Markdown 语料（500 个文件）
+│   │   ├── document.ts           # 文件名解析、元数据与内容指纹
+│   │   ├── loader.ts / parser.ts / classifier.ts / index.ts / pipeline.ts
+│   │   ├── classification/       # 敏感主题复核标签与风险评分
+│   │   ├── index-builder/        # 稳定 ID、冲突消解
+│   │   ├── metadata/             # front-matter、slug、日期派生
+│   │   └── types.ts              # 流水线输入输出契约
+│   ├── utils/
+│   │   ├── errors.ts             # 类型化错误与边界校验辅助函数
+│   │   ├── fs.ts                 # 路径约束、UTF-8 读取与 JSON 写入
+│   │   ├── filename-parser/      # 编码、日期、中文标题规范化
+│   │   └── logging/              # 结构化 stderr 诊断
+│   ├── tests/ (tests/)
+│   │   ├── fixtures/             # 独立确定性测试语料与清单样本
+│   │   ├── helpers/              # 临时目录辅助工具
+│   │   └── unit/                 # 核心逻辑单元测试
+│   └── docs/
+│       ├── ARCHITECTURE.md       # 架构与数据流说明
+│       ├── API.md                # 模块与 CLI 接口参考
+│       ├── CONTENT_GUIDELINES.md # 语料命名、编码与贡献规范
+│       └── content/
+│           ├── catalog.json      # 语料基线清单
+│           ├── index.json        # 结构化内容索引
+│           └── raw/              # 原始 Markdown 语料（500 个文件）
 ```
 
 ## 环境要求
