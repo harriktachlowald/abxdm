@@ -111,7 +111,53 @@ npm run catalog:verify
 - `conflicts`：确定性冲突消解记录（重复路径、ID 冲突）
 - `documents[]`：每条记录包含 `id`、`filename`、`path`、`publisher`、`year`、`title`、`section`、`hasInvisibleCharacters`、`bytes`、`sha256`
 
-`id` 由原文件名 SHA-256 前 12 位派生，保证在文件名稳定时保持不变；`hasInvisibleCharacters` 标记文件名中是否含 BOM 或零宽字符，便于后续清洗。
+`id` 由编码规范化后的路径、文件名与内容摘要拼接后取 SHA-256 前 12 位派生，在文件名稳定时保持不变；`hasInvisibleCharacters` 标记文件名中是否含 BOM 或零宽/双向不可见字符，便于后续清洗。
+
+### 2. 运行内容流水线
+
+`runContentPipeline(corpusRoot, options)` 将四个可独立使用的阶段串联起来：
+
+| 阶段 | 模块 | 职责 |
+| --- | --- | --- |
+| 1. Load | `src/core/loader.ts` | 读取语料，支持 `limit`、`include`、`maxBytes` 过滤，校验路径 containment |
+| 2. Parse | `src/core/parser.ts` | 解析可选 YAML 子集 front-matter，清理 BOM/CRLF 与编码噪声，提取链接与 `更新时间` |
+| 3. Classify | `src/core/classifier.ts` | 按有序加权规则判定 `promotional` / `informational` / `unclassified`，给出置信度与命中规则 |
+| 4. Index | `src/core/index.ts` | 聚合 `count`、`uniqueSha256`、`publishers`、`years`、`classes`、`linkHosts` 与有序 `documents` |
+
+```bash
+node scripts/build-content-index.ts --out docs/content/index.json
+```
+
+程序化调用示例：
+
+```ts
+import { runContentPipeline } from './src/core/pipeline.ts';
+
+const { index, pairs, totalBytes } = await runContentPipeline('docs/content/raw', {
+  limit: 10,            // 仅加载前 10 个文件
+  corpusRootLabel: 'docs/content/raw',
+});
+console.log(index.count, index.classes, totalBytes, pairs.length);
+```
+
+每个 `index.documents[]` 条目包含 `id`、`filename`、`path`、`title`、`section`、`publisher`、`year`、`date`、`slug`、`status`、`contentClass`、`confidence`、`rules`、`links`、`hasInvisibleCharacters`、`bytes`、`sha256`。Front-matter 字段优先于文件名派生字段。
+
+### 3. 校验与合规检查
+
+- `validateCatalog(input)` / `validateContentIndex(input)`：校验格式版本、字段类型、稳定 ID 与 SHA-256 格式、唯一性、排序及计数一致性，失败抛出 `ValidationError`。
+- `validateFrontMatter(input)`：校验 `schemas/content.schema.json` 定义的六个必填字段（`title`、`category`、`source`、`slug`、`date`、`status`），禁止额外字段、多行值与非法日历日期。
+- `assessRisk({ title, body, links })`：输出封闭标签集合（`lottery-gambling`、`financial-promotion`、`guaranteed-return`、`mentor-solicitation`、`deposit-incentive`、`suspicious-link`）、`[0, 100]` 风险分与 `needsReview` 标志，用于敏感主题复核。
+
+## 测试
+
+测试使用 Node.js 内置 `node --test`，夹具位于 `tests/fixtures/`，不依赖 `docs/content/raw/` 或生成的 JSON 产物；需要修改文件的用例通过 `tests/helpers/temp-dir.ts` 在隔离临时目录中运行。
+
+```bash
+npm test                 # 运行 tests/unit/*.test.ts
+npm run test:coverage    # 附带覆盖率报告
+```
+
+新增解析、分类、校验行为时，请在 `tests/unit/` 补充对应断言，并在必要时向 `tests/fixtures/` 添加确定性样本。
 
 ## 错误处理
 
