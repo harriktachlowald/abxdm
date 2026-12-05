@@ -161,7 +161,11 @@ npm run test:coverage    # 附带覆盖率报告
 
 ## 错误处理
 
-- 缺失语料目录或清单文件抛出 `DocumentNotFoundError` / `CatalogError`（`CATALOG_NOT_FOUND`）
-- 路径越界抛出 `CatalogError`（`PATH_ESCAPE`），非法 JSON 抛出 `INVALID_JSON`
-- 清单结构与字段类型不匹配抛出 `ValidationError`
+所有可预期错误都是 `CatalogError` 的子类，携带稳定的 `code`、结构化 `context` 与可选 `detail`；`toDiagnosticLine()` 可输出 `[CODE] message (key=value ...)` 单行诊断。`src/utils/logging/index.ts` 提供 `createLogger` 与 `withErrorLogging`，仅向 stderr 写入，stdout 保留给 CLI 结果。
+
+- 缺失语料目录抛出 `DocumentNotFoundError`（`DOCUMENT_NOT_FOUND`）；缺失清单文件抛出 `CatalogError`（`CATALOG_NOT_FOUND`）
+- 路径越界抛出 `CatalogError`（`PATH_ESCAPE`），非法路径段抛出 `UnsafePathSegmentError`（`UNSAFE_PATH_SEGMENT`）
+- 非法 JSON 抛出 `CatalogError`（`INVALID_JSON`），未知 CLI 参数抛出 `INVALID_ARGUMENT`
+- 清单或 front-matter 结构/字段类型不匹配抛出 `ValidationError`
+- 重复路径按 `conflictPolicy`（`first-wins` / `last-wins` / `error`）处理，默认 `first-wins`
 - CLI 失败时输出 `[CODE] message` 到 stderr 并设置非零退出码
