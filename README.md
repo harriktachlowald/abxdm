@@ -169,3 +169,28 @@ npm run test:coverage    # 附带覆盖率报告
 - 清单或 front-matter 结构/字段类型不匹配抛出 `ValidationError`
 - 重复路径按 `conflictPolicy`（`first-wins` / `last-wins` / `error`）处理，默认 `first-wins`
 - CLI 失败时输出 `[CODE] message` 到 stderr 并设置非零退出码
+
+## 故障排查
+
+| 现象 | 原因 | 处理方式 |
+| --- | --- | --- |
+| `node` 无法直接运行 `.ts` | Node.js 版本低于 22 | 升级到 Node.js >= 22.0.0（`node --version` 确认） |
+| `[DOCUMENT_NOT_FOUND] Document does not exist: ...raw` | `--root` 指向不存在的目录或工作目录不对 | 在仓库根目录运行，或传入正确的 `--root` 绝对路径 |
+| `[CATALOG_NOT_FOUND] Catalog manifest does not exist: ...` | `loadCatalog` 的文件路径错误 | 检查 `--out` 路径或清单文件是否存在，使用 `npm run catalog:build` 重新生成 |
+| `[INVALID_JSON] Failed to parse catalog JSON` | 清单被手动编辑或写入中断 | 不要手改 JSON，重新运行 `npm run catalog:build` 与 `npm run catalog:verify` |
+| `[VALIDATION_ERROR] Unsupported catalog schemaVersion: 1` | 使用 v2 代码读取旧版 v1 基线文件 | 运行 `npm run catalog:build` 升级为 v2；如需保留旧基线请先备份 |
+| `[VALIDATION_ERROR] Expected a .md filename` / `Filename must not contain path separators` | 文件名不是 `.md` basename 或含 `/`、`\`、`\0` | 使用纯 `.md` 文件名，路径通过 `--root` 或 `corpusRelativeDir` 指定 |
+| `[PATH_ESCAPE] Path escapes corpus root` | 相对路径包含 `..` 或解析后越出语料根目录 | 仅使用语料根目录内的相对路径，检查 `include` 与 `--root` |
+| `[UNSAFE_PATH_SEGMENT]` | 路径段含 `.`、`..`、分隔符或控制字符 | 清理路径段后再传入 |
+| `[VALIDATION_ERROR] Duplicate document path ...` / `Duplicate document id` | 语料出现重复路径或稳定 ID 冲突 | 检查输入文件；或显式设置 `conflictPolicy: 'last-wins'` / `'error'` 审查冲突 |
+| `[VALIDATION_ERROR] Unterminated front-matter block` / `Unknown front-matter field` | 文档头部 `---` 块未闭合、含未知字段或非法日期 | 对照 `docs/CONTENT_GUIDELINES.md` 修正六字段 front-matter |
+| `[VALIDATION_ERROR] Document body exceeds 1000000 characters` | 单篇正文超过 `maxBodyLength` | 处理异常大文件，或在 `ParseOptions` 中显式提高上限 |
+| `[INVALID_ARGUMENT] Unknown argument` / `Missing value for` | CLI 参数拼写错误或选项缺值 | 运行 `node scripts/build-catalog.ts --help` 或 `node scripts/build-content-index.ts --help` |
+| 单元测试失败：`full-width section separators` 或 `test harness fixtures` | `tests/fixtures/manifest-valid.json` 的 `title` 与当前 `normalizeChineseTitle` 输出不一致 | 检查 `src/utils/filename-parser/` 与夹具是否同步，使用 `npm run catalog:verify` 校验流水线 |
+
+## 延伸阅读
+
+- [架构说明](docs/ARCHITECTURE.md) — 分层结构、两条流水线、标识符与错误模型
+- [API 参考](docs/API.md) — 模块导出与 CLI 参数
+- [内容贡献指南](docs/CONTENT_GUIDELINES.md) — 命名、编码、front-matter、分类与复核规范
+- [测试夹具说明](tests/fixtures/README.md) — 单元测试输入约定
