@@ -88,7 +88,18 @@ npm test
 npm run test:coverage
 ```
 
-## 清单字段说明
+两个 CLI 均支持 `--root DIR`、`--out FILE`、`--compact`、`-h/--help`。`--compact` 输出单行紧凑 JSON，默认输出 2 空格缩进的格式化 JSON；未知选项或缺少选项值会触发 `INVALID_ARGUMENT`。
+
+## 完整使用流程
+
+### 1. 编目与校验基线清单
+
+`buildCatalog(corpusRoot, options)` 扫描 `*.md` 文件（忽略其他扩展名），解析文件名元数据，计算 UTF-8 字节数和 SHA-256 内容摘要，并消解重复路径与稳定 ID 冲突。`scripts/build-catalog.ts` 写入前校验一次、写入后重新加载再校验一次，确保落盘文件可被 `loadCatalog` 读取。
+
+```bash
+npm run catalog:build
+npm run catalog:verify
+```
 
 `docs/content/catalog.json` 记录：
 
