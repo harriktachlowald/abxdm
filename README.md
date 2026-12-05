@@ -107,7 +107,8 @@ npm run catalog:verify
 - `generatedAt`：生成时间（ISO-8601 字符串或 `null`；库调用默认为 `null`，CLI 写入当前时间）
 - `corpusRoot`：语料相对目录
 - `count` / `uniqueSha256`：文档总数与唯一内容哈希数
-- `publishers` / `years`：去重后的来源与年份列表
+- `publishers` / `years`：去重排序后的来源与年份列表
+- `conflicts`：确定性冲突消解记录（重复路径、ID 冲突）
 - `documents[]`：每条记录包含 `id`、`filename`、`path`、`publisher`、`year`、`title`、`section`、`hasInvisibleCharacters`、`bytes`、`sha256`
 
 `id` 由原文件名 SHA-256 前 12 位派生，保证在文件名稳定时保持不变；`hasInvisibleCharacters` 标记文件名中是否含 BOM 或零宽字符，便于后续清洗。
