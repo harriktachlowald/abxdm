@@ -103,8 +103,8 @@ npm run catalog:verify
 
 `docs/content/catalog.json` 记录：
 
-- `schemaVersion`：清单格式版本（当前为 `1`）
-- `generatedAt`：生成时间（ISO-8601 字符串或 `null`）
+- `schemaVersion`：清单格式版本（当前代码为 `2`；仓库内已提交的基线文件为早期 `1` 版本，`npm run catalog:build` 会将其升级为 v2）
+- `generatedAt`：生成时间（ISO-8601 字符串或 `null`；库调用默认为 `null`，CLI 写入当前时间）
 - `corpusRoot`：语料相对目录
 - `count` / `uniqueSha256`：文档总数与唯一内容哈希数
 - `publishers` / `years`：去重后的来源与年份列表
