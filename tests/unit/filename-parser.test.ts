@@ -50,7 +50,7 @@ describe('filename parsing primitives', () => {
     assert.equal(result.section === undefined, true);
     assert.equal(result.source, '分站');
     assert.equal(result.category, '变化解读');
-    assert.equal(result.title, '变化解读｜彩票1分快3app--全球观察');
+    assert.equal(result.title, '变化解读|彩票1分快3app--全球观察');
     assert.equal(normalizeChineseTitle('2026科普：入门 -- ').source, null);
   });
 
