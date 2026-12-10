@@ -58,7 +58,7 @@
       "title": "说明文档",
       "section": "说明文档",
       "hasInvisibleCharacters": false,
-      "path": "./说明文档.md",
+      "path": "tests/fixtures/corpus/说明文档.md",
       "bytes": 70,
       "sha256": "cdfbc4374cdef73d9728933ad566ad7988adcf51d88b2820afc17253a5faa2b9"
     }
